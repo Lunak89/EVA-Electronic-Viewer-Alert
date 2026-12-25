@@ -68,6 +68,32 @@ namespace Eva.UI
             return bmp;
         }
 
+        /// <summary>
+        /// Roter Totenkopf (☠, U+2620) für "EVA entfernen". Windows Forms kann keine bunten Emojis,
+        /// darum als einfarbiges Bild aus "Segoe UI Emoji" (Rückfall: Segoe UI Symbol).
+        /// </summary>
+        public static Bitmap SkullImage(int dpi)
+        {
+            int size = (int)Math.Round(20 * Math.Max(96, dpi) / 96f);
+            var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.Clear(Color.Transparent);
+                g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                string family = FontAvailable("Segoe UI Emoji") ? "Segoe UI Emoji" : "Segoe UI Symbol";
+                using (var font = new Font(family, size * 0.78f, FontStyle.Regular, GraphicsUnit.Pixel))
+                using (var brush = new SolidBrush(Color.FromArgb(0xC0, 0x1E, 0x1E)))
+                using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                    g.DrawString("\u2620", font, brush, new RectangleF(0, 0, size, size), sf);
+            }
+            return bmp;
+        }
+
+        static bool FontAvailable(string family)
+        {
+            using (var f = new Font(family, 10f)) return string.Equals(f.Name, family, StringComparison.OrdinalIgnoreCase);
+        }
+
         /// <summary>Symbol im Infobereich: Zahl der Live-Kanäle, sonst "E". Bernstein bei Problemen.</summary>
         public static Icon TrayIcon(int size, int liveCount, bool problem)
         {

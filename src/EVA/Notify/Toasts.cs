@@ -79,6 +79,22 @@ namespace Eva.Notify
             }
         }
 
+        /// <summary>Alle EVA-Meldungen aus dem Info-Center entfernen (beim Entfernen von EVA).</summary>
+        public static void ClearHistory()
+        {
+            try
+            {
+                if (_tManager == null) return;
+                object history = _tManager.GetProperty("History").GetValue(null);
+                Type tHistory = WinRtType(Ns + ".ToastNotificationHistory", Ns);
+                tHistory.GetMethod("Clear", new[] { typeof(string) }).Invoke(history, new object[] { Aumid });
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("Info-Center nicht geleert: " + Unwrap(ex).Message);
+            }
+        }
+
         /// <summary>Anzahl der EVA-Meldungen im Info-Center (zum Testen).</summary>
         public static int HistoryCount()
         {

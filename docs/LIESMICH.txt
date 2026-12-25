@@ -50,9 +50,17 @@ Was EVA speichert
     HKCU\Software\Classes\AppUserModelId\Lunak89.EVA
 
 Entfernen
-  In den Einstellungen "Mit Windows starten" aus, EVA beenden, dann den
-  EVA-Ordner und die beiden Ordner %APPDATA%\EVA und %LOCALAPPDATA%\EVA
-  loeschen.
+  In den Einstellungen unten links auf "EVA entfernen ..." klicken (roter
+  Totenkopf). Nach einer Rueckfrage entfernt EVA Autostart, Einstellungen,
+  Zwischenspeicher, Protokoll und den Registry-Eintrag fuer Meldungen und
+  beendet sich. Der Explorer zeigt dann den Ordner mit EVA.exe, den
+  loeschst du selbst.
+
+  Von Hand (z. B. bei Version 0.1.0 oder 0.2.0): "Mit Windows starten"
+  aus, EVA beenden, den EVA-Ordner sowie %APPDATA%\EVA und
+  %LOCALAPPDATA%\EVA loeschen. Den Registry-Eintrag entfernt diese Zeile
+  in PowerShell (ohne Adminrechte):
+  Remove-Item -Path 'HKCU:\Software\Classes\AppUserModelId\Lunak89.EVA' -Recurse
 
 Hinweis
   Ohne Anmeldung fragt EVA dieselbe oeffentliche Schnittstelle ab, die
@@ -107,8 +115,16 @@ What EVA stores
     HKCU\Software\Classes\AppUserModelId\Lunak89.EVA
 
 Uninstall
-  Turn off "Start with Windows", exit EVA, then delete the EVA folder and
-  the folders %APPDATA%\EVA and %LOCALAPPDATA%\EVA.
+  In the settings, click "Remove EVA ..." at the bottom left (red skull).
+  After asking, EVA removes autostart, settings, cache, log and the
+  registry entry for notifications, then exits. Explorer then shows the
+  folder with EVA.exe, which you delete yourself.
+
+  By hand (e.g. for version 0.1.0 or 0.2.0): turn off "Start with
+  Windows", exit EVA, delete the EVA folder and %APPDATA%\EVA and
+  %LOCALAPPDATA%\EVA. This PowerShell line removes the registry entry (no
+  admin rights needed):
+  Remove-Item -Path 'HKCU:\Software\Classes\AppUserModelId\Lunak89.EVA' -Recurse
 
 Note
   Without a sign-in, EVA uses the same public interface the Twitch website

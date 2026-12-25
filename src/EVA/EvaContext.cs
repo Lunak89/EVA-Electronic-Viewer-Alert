@@ -526,6 +526,48 @@ namespace Eva
             ExitEva();
         }
 
+        // ---------- Entfernen ----------
+
+        public void Uninstall(IWin32Window owner)
+        {
+            var items = new List<string>
+            {
+                L.T("uninstall.item.autostart"),
+                L.T("uninstall.item.settings"),
+                L.T("uninstall.item.cache"),
+                L.T("uninstall.item.registry")
+            };
+            if (_auth.IsLoggedIn) items.Add(L.T("uninstall.item.login"));
+            string text = L.T("uninstall.intro") + "\n\n" + string.Join("\n", items.Select(i => "• " + i)) +
+                          "\n\n" + L.T("uninstall.outro");
+
+            // Vorgabe ist "Abbrechen" (Index 1), damit Enter nichts löscht
+            var r = Ui.Choice(owner, text, L.T("uninstall.title"), MessageBoxIcon.Warning, 1,
+                (L.T("uninstall.yes"), DialogResult.Yes),
+                (L.T("uninstall.no"), DialogResult.No));
+            if (r != DialogResult.Yes) return;
+
+            // Nichts mehr abfragen oder schreiben, Taskleiste freigeben
+            _poll.Stop();
+            _updTimer.Stop();
+            _bar.SetEnabled(false);
+
+            List<string> problems = Uninstaller.Run(_auth);
+            string exe = Application.ExecutablePath;
+            string done = L.F("uninstall.done", Paths.AppDir);
+            if (problems.Count > 0)
+                Ui.Message(owner, L.F("uninstall.partial", string.Join("\n", problems)), L.T("uninstall.title"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Ui.Message(owner, done, L.T("uninstall.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            if (!Paths.IsCustom)
+            {
+                try { Process.Start("explorer.exe", "/select,\"" + exe + "\""); }
+                catch { }
+            }
+            _settingsForm?.Close();
+            ExitThread();
+        }
+
         // ---------- ISettingsHost ----------
 
         public void CheckForUpdatesManual() => CheckForUpdates(true);

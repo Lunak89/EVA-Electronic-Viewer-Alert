@@ -257,6 +257,38 @@ namespace Eva
                 "EVA cannot install this version by itself because GitHub provides no checksum for it. Open the download page?"
             },
             ["update.done"] = new[] { "EVA wurde von v{0} auf {1} aktualisiert.", "EVA was updated from v{0} to {1}." },
+
+            // Entfernen
+            ["settings.uninstall"] = new[] { "EVA entfernen …", "Remove EVA …" },
+            ["settings.uninstall.tip"] = new[]
+            {
+                "Entfernt Autostart, Einstellungen, Zwischenspeicher und Registry-Eintrag. Die Datei EVA.exe löschst du danach selbst.",
+                "Removes autostart, settings, cache and registry entry. You delete EVA.exe yourself afterwards."
+            },
+            ["uninstall.title"] = new[] { "EVA entfernen", "Remove EVA" },
+            ["uninstall.intro"] = new[] { "Damit entfernst du EVA von diesem PC:", "This removes EVA from this PC:" },
+            ["uninstall.item.autostart"] = new[] { "Autostart-Eintrag", "Autostart entry" },
+            ["uninstall.item.settings"] = new[] { "Einstellungen und Kanalliste", "Settings and channel list" },
+            ["uninstall.item.cache"] = new[] { "Zwischenspeicher und Protokoll", "Cache and log" },
+            ["uninstall.item.registry"] = new[] { "Eintrag für Windows-Meldungen in der Registry", "Registry entry for Windows notifications" },
+            ["uninstall.item.login"] = new[] { "Twitch-Anmeldung (wird bei Twitch widerrufen)", "Twitch sign-in (revoked at Twitch)" },
+            ["uninstall.outro"] = new[]
+            {
+                "Danach beendet sich EVA, und der Explorer zeigt dir den Ordner mit EVA.exe. Den löschst du selbst.\n\nDas lässt sich nicht rückgängig machen.",
+                "EVA then exits, and Explorer shows you the folder with EVA.exe. You delete it yourself.\n\nThis cannot be undone."
+            },
+            ["uninstall.yes"] = new[] { "EVA entfernen", "Remove EVA" },
+            ["uninstall.no"] = new[] { "Abbrechen", "Cancel" },
+            ["uninstall.done"] = new[]
+            {
+                "EVA ist entfernt.\n\nNach dem Schließen dieser Meldung beendet sich EVA. Lösche dann noch den Ordner mit EVA.exe, der Explorer zeigt ihn dir:\n{0}",
+                "EVA has been removed.\n\nEVA exits when you close this message. Then delete the folder with EVA.exe, Explorer shows it to you:\n{0}"
+            },
+            ["uninstall.partial"] = new[]
+            {
+                "Nicht alles ließ sich entfernen:\n{0}\n\nDu kannst das von Hand löschen.",
+                "Not everything could be removed:\n{0}\n\nYou can delete it by hand."
+            },
         };
     }
 }

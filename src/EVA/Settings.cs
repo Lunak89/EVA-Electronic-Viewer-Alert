@@ -82,6 +82,7 @@ namespace Eva
 
         public static void Save(AppSettings s)
         {
+            if (Uninstaller.Done) return;
             try
             {
                 string tmp = Paths.SettingsFile + ".tmp";

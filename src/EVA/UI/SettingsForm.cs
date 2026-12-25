@@ -18,6 +18,7 @@ namespace Eva.UI
         void Login(IWin32Window owner);
         void OpenSoundFolder();
         void CheckForUpdatesManual();
+        void Uninstall(IWin32Window owner);
     }
 
     internal sealed class SettingsForm : Form
@@ -53,7 +54,7 @@ namespace Eva.UI
             Font = SystemFonts.MessageBoxFont;
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(640, 420);
-            Size = new Size(720, _firstRun ? 1050 : 1000);
+            Size = new Size(720, _firstRun ? 1090 : 1040);
             _tips?.Dispose();
             _tips = new ToolTip { AutoPopDelay = 15000 };
             ShowInTaskbar = true;
@@ -212,10 +213,11 @@ namespace Eva.UI
             _cmbLang.SelectedIndexChanged += (s, e) => OnLanguageChanged();
             langRow.Controls.Add(_cmbLang);
 
-            var updateRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+            // Knopf in eigener Zeile darunter: neben dem langen Text ragte er aus dem Fenster
+            var updateRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.TopDown, Margin = new Padding(0) };
             _chkUpdate = Check("settings.autoupdate");
             _tips.SetToolTip(_chkUpdate, L.T("settings.autoupdate.tip"));
-            var btnUpdate = new Button { Text = L.T("settings.checkupdate"), AutoSize = true, Margin = new Padding(12, 0, 3, 3) };
+            var btnUpdate = new Button { Text = L.T("settings.checkupdate"), AutoSize = true, Margin = new Padding(20, 0, 3, 3) };
             btnUpdate.Click += (s, e) => _host.CheckForUpdatesManual();
             updateRow.Controls.Add(_chkUpdate);
             updateRow.Controls.Add(btnUpdate);
@@ -255,7 +257,25 @@ namespace Eva.UI
 
         Control BuildButtons()
         {
-            var flow = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Margin = new Padding(0, 8, 0, 0) };
+            var table = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, Margin = new Padding(0, 8, 0, 0) };
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
+            // Links, abgesetzt von den übrigen Knöpfen: EVA entfernen mit rotem Totenkopf
+            var uninstall = new Button
+            {
+                Text = L.T("settings.uninstall"),
+                AutoSize = true,
+                Image = Branding.SkullImage(DeviceDpi),
+                TextImageRelation = TextImageRelation.ImageBeforeText,
+                ImageAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(4, 0, 4, 0),
+                AccessibleName = L.T("uninstall.title")
+            };
+            _tips.SetToolTip(uninstall, L.T("settings.uninstall.tip"));
+            uninstall.Click += (s, e) => _host.Uninstall(this);
+
+            var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Margin = new Padding(0) };
             var close = new Button { Text = L.T("settings.close"), AutoSize = true, DialogResult = DialogResult.Cancel };
             close.Click += (s, e) => Close();
             var test = new Button { Text = L.T("settings.test"), AutoSize = true };
@@ -263,7 +283,17 @@ namespace Eva.UI
             flow.Controls.Add(close);
             flow.Controls.Add(test);
             CancelButton = close;
-            return flow;
+
+            table.Controls.Add(uninstall, 0, 0);
+            table.Controls.Add(flow, 1, 0);
+            return table;
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            // Fokus ins Eingabefeld, nicht auf "EVA entfernen"
+            _txtAdd.Focus();
         }
 
         protected override void OnLoad(EventArgs e)

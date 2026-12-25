@@ -21,6 +21,8 @@ Command & Conquer streamt.
 - Eigene Töne für Start, Live und Verbindungsverlust (WAV oder MP3)
 - Bei Vollbild still: kein Ton und nichts öffnet sich automatisch
 - Updates einmal am Tag prüfen, Installation erst nach Rückfrage
+- "EVA entfernen" in den Einstellungen räumt Autostart, Daten und
+  Registry-Eintrag auf
 - Optionale Twitch-Anmeldung, um gefolgte Kanäle zu importieren
 - Deutsch und Englisch, folgt der Windows-Sprache
 

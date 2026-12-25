@@ -20,6 +20,7 @@ namespace Eva
         {
             try
             {
+                if (Uninstaller.Done) return;
                 lock (Gate)
                 {
                     string path = Paths.LogFile;
