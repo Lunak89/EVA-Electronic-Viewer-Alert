@@ -1,2 +1,92 @@
-# EVA-Electronic-Viewer-Alert
-Kleines Tool das reagiert wenn jemand live geht weil man in Twitch selber ja kaum was mit bekommt und immer die falschen Kanäle in der Leiste auftauchen
+# EVA – Electronic Viewer Alert
+
+EVA meldet Zuschauern unter Windows 10 und 11, sobald ein Twitch-Kanal live
+geht. Dazu gibt es eine Windows-Meldung im Kommandozentralen-Stil und eine
+kleine Anzeige direkt in der Taskleiste, ähnlich wie NetSpeedMonitor.
+
+*English summary below.*
+
+## Funktionen
+
+- Beliebig viele Kanäle, `lunak89` ist vorbelegt
+- Abfrage alle 61 Sekunden, ohne Anmeldung
+- Windows-Meldung mit Banner, Profilbild, Spiel und Titel sowie den Knöpfen
+  "Ansehen" und "Schließen"
+- Pro Kanal: melden ja/nein, Stream automatisch öffnen ja/nein
+- Anzeige in der Taskleiste in GDI-Grün, Hintergrund wahlweise transparent
+- Symbol im Infobereich mit der Zahl der Live-Kanäle
+- Eigene Töne für Start, Live und Verbindungsverlust (WAV oder MP3)
+- Bei Vollbild still: kein Ton und nichts öffnet sich automatisch
+- Optionale Twitch-Anmeldung, um gefolgte Kanäle zu importieren
+- Deutsch und Englisch, folgt der Windows-Sprache
+
+## Download und Start
+
+Siehe [docs/LIESMICH.txt](docs/LIESMICH.txt). Die Datei liegt auch im ZIP.
+
+## Datenschutz und Anmeldung
+
+- Ohne Anmeldung fragt EVA dieselbe öffentliche Schnittstelle ab wie die
+  Twitch-Webseite (`gql.twitch.tv`). Sie ist nicht offiziell dokumentiert.
+  Ändert Twitch sie, zeigt EVA einen Hinweis und bietet die Anmeldung an.
+- Die Anmeldung ist freiwillig und nutzt den
+  [Device Code Flow](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/)
+  von Twitch. Sie läuft im Browser auf twitch.tv, EVA sieht kein Passwort.
+- Einziges Recht: `user:read:follows` (gefolgte Kanäle lesen).
+- Das Token liegt mit Windows-DPAPI verschlüsselt in `%LOCALAPPDATA%\EVA`.
+- EVA öffnet nur Adressen auf `twitch.tv`.
+
+## Hinweis zu Twitch und EA
+
+EVA ist ein inoffizielles Fan-Projekt. Es steht in keiner Verbindung zu
+Twitch Interactive oder zu Electronic Arts. "EVA" im Namen ist eine
+Anspielung auf den Computer aus Command & Conquer. Original-Sounds und
+-Logos aus den Spielen sind nicht enthalten.
+
+## Lizenz
+
+[MIT](LICENSE)
+
+## Bauen
+
+Voraussetzung: .NET SDK 6 oder neuer (für SDK-Projekte mit .NET Framework
+4.8). Zielsystem braucht nur das in Windows enthaltene .NET Framework 4.8.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+Ergebnis: `dist\EVA-<Version>.zip` mit `EVA.exe`, `EVA.exe.config`,
+`sounds\` und `LIESMICH.txt`.
+
+Für die Anmeldung muss in `src/EVA/Twitch/Model.cs` die Client-ID einer
+Twitch-App stehen (`TwitchApp.ClientId`). Anlegen unter
+[dev.twitch.tv/console](https://dev.twitch.tv/console), Client-Typ
+"Öffentlich". Ohne Client-ID ist die Anmeldung ausgeblendet.
+
+### Testschalter
+
+- `EVA.exe --data <Ordner>`: eigener Datenordner, kein Autostart-Eintrag
+- `--selftest <Ordner> [--logins a,b]`: Prüflauf ohne Oberfläche
+- `--test-notification`, `--settings`, `--exit-after <Sekunden>`
+- Umgebungsvariablen `EVA_TEST_GQL_BROKEN=1` und `EVA_TEST_POLL_MS=2500`
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `src/EVA/Twitch` | Abfrage ohne Anmeldung, Helix-API, Anmeldung |
+| `src/EVA/Notify` | Windows-Meldung, Banner, Profilbilder, Töne |
+| `src/EVA/UI` | Taskleisten-Anzeige, Einstellungen, Dialoge |
+| `sounds` | Platzhalter-Töne, durch eigene ersetzbar |
+| `tools` | Skripte für Icon und Platzhalter-Töne |
+| `docs` | Anleitung für Nutzer, Testliste für Windows 11 |
+
+## English summary
+
+EVA notifies viewers on Windows 10 and 11 when Twitch channels go live, with
+a command-center style Windows notification and a small display embedded in
+the taskbar. It works without signing in. An optional Twitch sign-in (device
+code flow, scope `user:read:follows`) lets users import the channels they
+follow. Built with C# and .NET Framework 4.8, so the target PC needs nothing
+extra. Build with `build.ps1`.

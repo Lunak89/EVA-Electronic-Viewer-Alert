@@ -1,0 +1,97 @@
+EVA - Electronic Viewer Alert
+=============================
+
+DEUTSCH
+-------
+EVA meldet dir, sobald ein Twitch-Kanal live geht: mit einer Windows-Meldung
+und einer kleinen Anzeige in der Taskleiste.
+
+Start
+  1. ZIP in einen eigenen Ordner entpacken, z. B. Dokumente\EVA.
+     Den Ordner "sounds" neben EVA.exe lassen.
+  2. EVA.exe starten.
+  3. Beim ersten Start zeigt Windows eventuell "Der Computer wurde durch
+     Windows geschuetzt". EVA ist nicht digital signiert (das kostet Geld).
+     Klick auf "Weitere Informationen" und dann "Trotzdem ausfuehren".
+  4. Im Fenster "Einstellungen" Kanaele eintragen. lunak89 ist schon drin.
+
+Bedienung
+  - EVA laeuft im Infobereich unten rechts (Symbol "E"). Unter Windows 11
+    liegt es zuerst im Ueberlauf (^). Zum Anheften in die Leiste ziehen.
+  - Klick auf das Symbol oder die Taskleisten-Anzeige: Menue mit allen
+    Kanaelen, die gerade live sind, "Benachrichtigung testen" und
+    "Einstellungen".
+  - "Melden": Windows-Meldung, wenn der Kanal live geht.
+  - "Auto-Oeffnen": Stream oeffnet sich automatisch im Browser.
+
+Anmeldung bei Twitch (freiwillig)
+  EVA funktioniert ohne Anmeldung. Mit Anmeldung kann EVA die Kanaele
+  uebernehmen, denen du folgst. Die Anmeldung laeuft in deinem Browser
+  direkt auf twitch.tv. EVA sieht dein Passwort nie und darf nur die Liste
+  deiner gefolgten Kanaele lesen. Zuruecknehmen: "Abmelden" in EVA oder
+  auf twitch.tv unter Einstellungen > Verbindungen.
+
+Was EVA speichert
+  - Einstellungen: %APPDATA%\EVA
+  - Zwischenspeicher, Protokoll und (falls angemeldet) das verschluesselte
+    Twitch-Token: %LOCALAPPDATA%\EVA
+  - Autostart (falls an): Registry HKCU\...\CurrentVersion\Run, Eintrag "EVA"
+  - Name und Logo fuer Windows-Meldungen:
+    HKCU\Software\Classes\AppUserModelId\Lunak89.EVA
+
+Entfernen
+  In den Einstellungen "Mit Windows starten" aus, EVA beenden, dann den
+  EVA-Ordner und die beiden Ordner %APPDATA%\EVA und %LOCALAPPDATA%\EVA
+  loeschen.
+
+Hinweis
+  Ohne Anmeldung fragt EVA dieselbe oeffentliche Schnittstelle ab, die
+  auch die Twitch-Webseite nutzt. Sie ist nicht offiziell. Aendert Twitch
+  sie, meldet EVA das und bietet die Anmeldung an.
+
+
+ENGLISH
+-------
+EVA tells you as soon as a Twitch channel goes live: with a Windows
+notification and a small display on the taskbar.
+
+Getting started
+  1. Unzip into a folder of its own, e.g. Documents\EVA.
+     Keep the "sounds" folder next to EVA.exe.
+  2. Run EVA.exe.
+  3. On first start, Windows may show "Windows protected your PC".
+     EVA is not digitally signed (that costs money). Click "More info",
+     then "Run anyway".
+  4. Add channels in the settings window. lunak89 is already there.
+
+Usage
+  - EVA runs in the notification area (icon "E"). On Windows 11 it starts
+    in the overflow (^). Drag it to the taskbar to pin it.
+  - Click the icon or the taskbar display: menu with all live channels,
+    "Test notification" and "Settings".
+  - "Notify": Windows notification when the channel goes live.
+  - "Auto-open": the stream opens in your browser automatically.
+
+Twitch sign-in (optional)
+  EVA works without signing in. With a sign-in, EVA can import the
+  channels you follow. You sign in in your own browser directly on
+  twitch.tv. EVA never sees your password and can only read your list of
+  followed channels. Undo: "Sign out" in EVA or on twitch.tv under
+  Settings > Connections.
+
+What EVA stores
+  - Settings: %APPDATA%\EVA
+  - Cache, log and (if signed in) the encrypted Twitch token:
+    %LOCALAPPDATA%\EVA
+  - Autostart (if on): registry HKCU\...\CurrentVersion\Run, value "EVA"
+  - Name and logo for Windows notifications:
+    HKCU\Software\Classes\AppUserModelId\Lunak89.EVA
+
+Uninstall
+  Turn off "Start with Windows", exit EVA, then delete the EVA folder and
+  the folders %APPDATA%\EVA and %LOCALAPPDATA%\EVA.
+
+Note
+  Without a sign-in, EVA uses the same public interface the Twitch website
+  uses. It is not official. If Twitch changes it, EVA tells you and offers
+  the sign-in.

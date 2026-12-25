@@ -1,0 +1,24 @@
+EVA - Sounds / sounds
+=====================
+
+DE: Hier liegen die Toene von EVA. Die mitgelieferten Dateien sind Platzhalter.
+Ersetze sie einfach durch eigene Dateien mit gleichem Namen (WAV oder MP3):
+
+  eva_start.wav (oder .mp3)        EVA startet
+  live.wav (oder .mp3)             Ein Kanal geht live
+  connection_lost.wav (oder .mp3)  Verbindung zu Twitch verloren
+
+Gibt es beide Formate, nimmt EVA die WAV-Datei. Fehlt eine Datei, bleibt
+dieses Ereignis still (bei "live" spielt dann der Windows-Standardton).
+Alle Toene abschalten: in den Einstellungen "Toene abspielen" aus.
+
+EN: These are EVA's sounds. The included files are placeholders.
+Replace them with your own files using the same names (WAV or MP3):
+
+  eva_start.wav (or .mp3)          EVA starts
+  live.wav (or .mp3)               A channel goes live
+  connection_lost.wav (or .mp3)    Connection to Twitch lost
+
+If both formats exist, EVA uses the WAV file. If a file is missing, that
+event stays silent ("live" then uses the Windows default sound).
+Turn all sounds off: uncheck "Play sounds" in the settings.
