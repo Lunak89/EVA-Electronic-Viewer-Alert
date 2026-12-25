@@ -9,11 +9,11 @@ kleine Anzeige direkt in der Taskleiste, ähnlich wie NetSpeedMonitor.
 ## Funktionen
 
 - Beliebig viele Kanäle, `lunak89` ist vorbelegt
-- Abfrage alle 61 Sekunden, ohne Anmeldung
+- Aktualisierung ohne Anmeldung
 - Windows-Meldung mit Banner, Profilbild, Spiel und Titel sowie den Knöpfen
   "Ansehen" und "Schließen"
 - Pro Kanal: melden ja/nein, Stream automatisch öffnen ja/nein
-- Anzeige in der Taskleiste in GDI-Grün, Hintergrund wahlweise transparent
+- Anzeige in der Taskleiste in Grün, Hintergrund wahlweise transparent
 - Symbol im Infobereich mit der Zahl der Live-Kanäle
 - Eigene Töne für Start, Live und Verbindungsverlust (WAV oder MP3)
 - Bei Vollbild still: kein Ton und nichts öffnet sich automatisch
@@ -40,8 +40,7 @@ Siehe [docs/LIESMICH.txt](docs/LIESMICH.txt). Die Datei liegt auch im ZIP.
 
 EVA ist ein inoffizielles Fan-Projekt. Es steht in keiner Verbindung zu
 Twitch Interactive oder zu Electronic Arts. "EVA" im Namen ist eine
-Anspielung auf den Computer aus Command & Conquer. Original-Sounds und
--Logos aus den Spielen sind nicht enthalten.
+Anspielung auf den Computer aus Command & Conquer.
 
 ## Lizenz
 
