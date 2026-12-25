@@ -30,6 +30,10 @@ namespace Eva
         public bool NotifyAlreadyLiveOnStart { get; set; } = true;
         public bool FirstRunDone { get; set; }
         public DateTime LastLoginPromptUtc { get; set; } = DateTime.MinValue;
+        public bool AutoUpdateCheck { get; set; } = true;
+        public DateTime LastUpdateCheckUtc { get; set; } = DateTime.MinValue;
+        /// <summary>Nach "Später" erst ab diesem Zeitpunkt wieder fragen.</summary>
+        public DateTime UpdateRemindAfterUtc { get; set; } = DateTime.MinValue;
     }
 
     internal static class Channels

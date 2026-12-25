@@ -211,6 +211,52 @@ namespace Eva
                 "Your Twitch sign-in expired. EVA keeps checking without it. You can sign in again in the settings to import follows."
             },
             ["connlost"] = new[] { "EVA erreicht Twitch gerade nicht. Ich versuche es weiter.", "EVA can't reach Twitch right now. I'll keep trying." },
+
+            // Updates
+            ["menu.update"] = new[] { "Nach Updates suchen", "Check for updates" },
+            ["settings.autoupdate"] = new[]
+            {
+                "Einmal am Tag nach Updates suchen (fragt vor dem Installieren)",
+                "Check for updates once a day (asks before installing)"
+            },
+            ["settings.autoupdate.tip"] = new[]
+            {
+                "EVA fragt dafür nur die öffentliche Release-Seite von EVA auf GitHub ab. Es werden keine Daten über dich gesendet.",
+                "EVA only checks EVA's public release page on GitHub. No data about you is sent."
+            },
+            ["settings.checkupdate"] = new[] { "Jetzt suchen", "Check now" },
+            ["update.title"] = new[] { "Neue EVA-Version", "New EVA version" },
+            ["update.available"] = new[]
+            {
+                "EVA {0} ist verfügbar. Du hast {1}.\n\n" +
+                "Beim Aktualisieren lädt EVA die neue Version von GitHub (github.com/Lunak89), prüft die Prüfsumme und startet neu. " +
+                "Deine Einstellungen und eigenen Töne bleiben erhalten.",
+                "EVA {0} is available. You have {1}.\n\n" +
+                "When updating, EVA downloads the new version from GitHub (github.com/Lunak89), checks its checksum and restarts. " +
+                "Your settings and your own sounds are kept."
+            },
+            ["update.now"] = new[] { "Jetzt aktualisieren", "Update now" },
+            ["update.notes"] = new[] { "Was ist neu?", "What's new?" },
+            ["update.later"] = new[] { "Später", "Later" },
+            ["update.latest"] = new[] { "Du hast die neueste Version ({0}).", "You have the latest version ({0})." },
+            ["update.checkfailed"] = new[] { "EVA konnte nicht nach Updates suchen: {0}", "EVA could not check for updates: {0}" },
+            ["update.downloading"] = new[] { "Lade EVA {0} …", "Downloading EVA {0} …" },
+            ["update.failed"] = new[]
+            {
+                "Das Update ist fehlgeschlagen: {0}\n\nEVA läuft mit der bisherigen Version weiter. Du kannst die neue Version auch selbst herunterladen. Download-Seite öffnen?",
+                "The update failed: {0}\n\nEVA keeps running the current version. You can also download the new version yourself. Open the download page?"
+            },
+            ["update.notwritable"] = new[]
+            {
+                "EVA darf seinen eigenen Ordner nicht ändern:\n{0}\n\nLade die neue Version bitte selbst herunter. Download-Seite öffnen?",
+                "EVA is not allowed to change its own folder:\n{0}\n\nPlease download the new version yourself. Open the download page?"
+            },
+            ["update.manualonly"] = new[]
+            {
+                "Diese Version kann EVA nicht selbst installieren, weil GitHub keine Prüfsumme dafür liefert. Download-Seite öffnen?",
+                "EVA cannot install this version by itself because GitHub provides no checksum for it. Open the download page?"
+            },
+            ["update.done"] = new[] { "EVA wurde von v{0} auf {1} aktualisiert.", "EVA was updated from v{0} to {1}." },
         };
     }
 }

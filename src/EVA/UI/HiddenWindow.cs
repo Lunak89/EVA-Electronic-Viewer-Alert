@@ -46,13 +46,29 @@ namespace Eva.UI
         {
             if (owner is Form f && !f.IsDisposed && f.Visible)
                 return MessageBox.Show(owner, text, title, buttons, icon);
-            using (var dlg = new TopDialog(text, title, buttons, icon))
+            var choices = buttons == MessageBoxButtons.YesNo
+                ? new[] { (L.German ? "Ja" : "Yes", DialogResult.Yes), (L.German ? "Nein" : "No", DialogResult.No) }
+                : new[] { ("OK", DialogResult.OK) };
+            return Choice(null, text, title, icon, choices);
+        }
+
+        /// <summary>
+        /// Fenster mit eigenen Knöpfen, immer im Vordergrund. Der erste Knopf ist die Vorgabe,
+        /// der letzte gilt bei Esc oder Schließen.
+        /// </summary>
+        public static DialogResult Choice(IWin32Window owner, string text, string title, MessageBoxIcon icon,
+            params (string label, DialogResult result)[] buttons)
+        {
+            using (var dlg = new TopDialog(text, title, icon, buttons))
+            {
+                if (owner is Form f && !f.IsDisposed && f.Visible) return dlg.ShowDialog(owner);
                 return dlg.ShowDialog();
+            }
         }
 
         sealed class TopDialog : Form
         {
-            public TopDialog(string text, string title, MessageBoxButtons buttons, MessageBoxIcon icon)
+            public TopDialog(string text, string title, MessageBoxIcon icon, (string label, DialogResult result)[] buttons)
             {
                 Text = title;
                 Icon = Branding.AppIcon;
@@ -75,22 +91,18 @@ namespace Eva.UI
                 root.Controls.Add(new Label { Text = text, AutoSize = true, MaximumSize = new Size(460, 0) }, 1, 0);
 
                 var flow = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, Margin = new Padding(0, 14, 0, 0) };
-                if (buttons == MessageBoxButtons.YesNo)
+                // Rechts-nach-links: letzter Knopf zuerst einfügen, damit die Reihenfolge links beginnt
+                Button first = null, last = null;
+                for (int i = buttons.Length - 1; i >= 0; i--)
                 {
-                    var no = new Button { Text = L.German ? "Nein" : "No", DialogResult = DialogResult.No, AutoSize = true };
-                    var yes = new Button { Text = L.German ? "Ja" : "Yes", DialogResult = DialogResult.Yes, AutoSize = true };
-                    flow.Controls.Add(no);
-                    flow.Controls.Add(yes);
-                    AcceptButton = yes;
-                    CancelButton = no;
+                    var b = new Button { Text = buttons[i].label, DialogResult = buttons[i].result, AutoSize = true, MinimumSize = new Size(88, 0) };
+                    flow.Controls.Add(b);
+                    if (i == 0) first = b;
+                    if (i == buttons.Length - 1) last = b;
                 }
-                else
-                {
-                    var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
-                    flow.Controls.Add(ok);
-                    AcceptButton = ok;
-                    CancelButton = ok;
-                }
+                AcceptButton = first;
+                CancelButton = last;
+                _first = first;
                 root.Controls.Add(flow, 0, 1);
                 root.SetColumnSpan(flow, 2);
                 Controls.Add(root);
@@ -103,10 +115,13 @@ namespace Eva.UI
                 Location = new Point(wa.Left + (wa.Width - Width) / 2, wa.Top + (wa.Height - Height) / 2);
             }
 
+            readonly Button _first;
+
             protected override void OnShown(EventArgs e)
             {
                 base.OnShown(e);
                 Activate();
+                _first?.Focus();
             }
         }
 

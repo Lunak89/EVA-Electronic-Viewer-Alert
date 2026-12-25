@@ -24,6 +24,16 @@ Bedienung
   - "Melden": Windows-Meldung, wenn der Kanal live geht.
   - "Auto-Oeffnen": Stream oeffnet sich automatisch im Browser.
 
+Updates
+  EVA schaut einmal am Tag auf github.com/Lunak89 nach einer neuen
+  Version. Gibt es eine, fragt EVA nach. Erst nach "Jetzt aktualisieren"
+  laedt EVA die neue Version, prueft die Pruefsumme und startet neu.
+  Einstellungen und eigene Toene bleiben erhalten. Bei Vollbild (Spiele,
+  Filme) fragt EVA spaeter. Abschalten: Einstellungen, "Einmal am Tag
+  nach Updates suchen". Von Hand: Menue > "Nach Updates suchen".
+  Liegt EVA in einem Ordner ohne Schreibrecht (z. B. C:\Programme),
+  oeffnet EVA stattdessen die Download-Seite.
+
 Anmeldung bei Twitch (freiwillig)
   EVA funktioniert ohne Anmeldung. Mit Anmeldung kann EVA die Kanaele
   uebernehmen, denen du folgst. Die Anmeldung laeuft in deinem Browser
@@ -71,6 +81,15 @@ Usage
     "Test notification" and "Settings".
   - "Notify": Windows notification when the channel goes live.
   - "Auto-open": the stream opens in your browser automatically.
+
+Updates
+  Once a day, EVA checks github.com/Lunak89 for a new version. If there
+  is one, EVA asks first. Only after "Update now" does EVA download it,
+  verify the checksum and restart. Settings and your own sounds are kept.
+  In full screen (games, videos) EVA asks later. Turn off: settings,
+  "Check for updates once a day". Manually: menu > "Check for updates".
+  If EVA sits in a folder it cannot write to (e.g. C:\Program Files), it
+  opens the download page instead.
 
 Twitch sign-in (optional)
   EVA works without signing in. With a sign-in, EVA can import the

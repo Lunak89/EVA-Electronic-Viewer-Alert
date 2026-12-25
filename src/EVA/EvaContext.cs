@@ -10,6 +10,7 @@ using System.Windows.Forms;
 using Eva.Notify;
 using Eva.Twitch;
 using Eva.UI;
+using Eva.Update;
 
 namespace Eva
 {
@@ -33,7 +34,10 @@ namespace Eva
         readonly TaskbarDisplay _bar;
         readonly Notifier _notifier;
         readonly System.Windows.Forms.Timer _poll;
+        readonly System.Windows.Forms.Timer _updTimer;
         readonly RegisteredWaitHandle _showWait;
+        ReleaseInfo _pendingUpdate;
+        bool _updBusy, _updPromptOpen;
 
         readonly Dictionary<string, ChannelInfo> _info = new Dictionary<string, ChannelInfo>(StringComparer.OrdinalIgnoreCase);
         readonly HashSet<string> _notified = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -82,6 +86,14 @@ namespace Eva
             _poll = new System.Windows.Forms.Timer { Interval = pollMs };
             _poll.Tick += (s, e) => CheckNow();
             _poll.Start();
+
+            // Update-Prüfung: alle 10 Minuten nachsehen, ob eine Prüfung fällig ist (höchstens einmal am Tag).
+            _updTimer = new System.Windows.Forms.Timer { Interval = Updater.IsTest ? 5000 : 10 * 60 * 1000 };
+            _updTimer.Tick += (s, e) => UpdateTick();
+            _updTimer.Start();
+            Delay(Updater.IsTest ? 3000 : 120_000, UpdateTick);
+            if (opt.UpdatedFrom != null)
+                Delay(2500, () => _notifier.ShowInfo(L.F("update.done", opt.UpdatedFrom, Updater.Display(Updater.Current))));
 
             _showWait = ThreadPool.RegisterWaitForSingleObject(showEvent,
                 (state, timedOut) => _ui.Post(_ => OpenSettings(), null), null, -1, false);
@@ -293,6 +305,7 @@ namespace Eva
             _menu.Items.Add(new ToolStripSeparator());
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.test"), null, (s, e) => TestNotification()));
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.check"), null, (s, e) => CheckNow()));
+            _menu.Items.Add(new ToolStripMenuItem(L.T("menu.update"), null, (s, e) => CheckForUpdates(true)));
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.settings"), null, (s, e) => OpenSettings()));
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.logs"), null, (s, e) => OpenFolder(Paths.LocalDir)));
             _menu.Items.Add(new ToolStripSeparator());
@@ -369,7 +382,153 @@ namespace Eva
             ExitThread();
         }
 
+        // ---------- Updates ----------
+
+        /// <summary>Nur im Testmodus: Update-Dialoge automatisch bestätigen bzw. überspringen.</summary>
+        static bool UpdateTestAuto =>
+            Updater.IsTest && Environment.GetEnvironmentVariable("EVA_TEST_UPDATE_AUTOCONFIRM") == "1";
+
+        void UpdateTick()
+        {
+            if (_updBusy || _updPromptOpen || !_s.AutoUpdateCheck) return;
+            if (_pendingUpdate != null)
+            {
+                if (DateTime.UtcNow >= _s.UpdateRemindAfterUtc) PromptUpdate(_pendingUpdate, false);
+                return;
+            }
+            if (!Updater.IsTest && (DateTime.UtcNow - _s.LastUpdateCheckUtc).TotalHours < 24) return;
+            CheckForUpdates(false);
+        }
+
+        public async void CheckForUpdates(bool manual)
+        {
+            if (_updBusy) return;
+            _updBusy = true;
+            ReleaseInfo info = null;
+            string error = null;
+            try
+            {
+                (info, error) = await Updater.FetchLatestAsync(CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+            }
+            finally
+            {
+                _updBusy = false;
+            }
+
+            _s.LastUpdateCheckUtc = DateTime.UtcNow;
+            SettingsStore.Save(_s);
+
+            if (error != null)
+            {
+                Log.Warn("Update-Prüfung: " + error);
+                if (manual) Ui.Message(_settingsForm, L.F("update.checkfailed", error), L.T("update.title"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (info == null || info.Version <= Updater.Current)
+            {
+                _pendingUpdate = null;
+                Log.Info($"Update-Prüfung: aktuell ({Updater.Display(Updater.Current)}, GitHub: {(info == null ? "kein Release" : Updater.Display(info.Version))})");
+                if (manual) Ui.Message(_settingsForm, L.F("update.latest", Updater.Display(Updater.Current)), L.T("update.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            Log.Info($"Update verfügbar: {Updater.Display(info.Version)} (installiert {Updater.Display(Updater.Current)})");
+            _pendingUpdate = info;
+            if (manual || DateTime.UtcNow >= _s.UpdateRemindAfterUtc) PromptUpdate(info, manual);
+        }
+
+        void PromptUpdate(ReleaseInfo info, bool manual)
+        {
+            if (_updPromptOpen) return;
+            // Bei Vollbild (Spiel, Film) nicht stören: der Timer fragt später erneut.
+            if (!manual && QuietState.IsBusy()) return;
+            _updPromptOpen = true;
+            try
+            {
+                DialogResult r;
+                while (true)
+                {
+                    r = UpdateTestAuto ? DialogResult.Yes : Ui.Choice(_settingsForm,
+                        L.F("update.available", Updater.Display(info.Version), Updater.Display(Updater.Current)),
+                        L.T("update.title"), MessageBoxIcon.Information,
+                        (L.T("update.now"), DialogResult.Yes),
+                        (L.T("update.notes"), DialogResult.Retry),
+                        (L.T("update.later"), DialogResult.No));
+                    if (r != DialogResult.Retry) break;
+                    Updater.OpenPage(info.PageUrl);
+                }
+                if (r == DialogResult.Yes)
+                {
+                    InstallUpdate(info);
+                    return;
+                }
+                _s.UpdateRemindAfterUtc = DateTime.UtcNow.AddHours(24);
+                SettingsStore.Save(_s);
+                Log.Info("Update auf später verschoben");
+            }
+            finally
+            {
+                _updPromptOpen = false;
+            }
+        }
+
+        async void InstallUpdate(ReleaseInfo info)
+        {
+            if (_updBusy) return;
+            if (info.Sha256 == null || info.AssetUrl == null)
+            {
+                Log.Warn("Update ohne Prüfsumme oder ZIP: nur manueller Download");
+                if (!UpdateTestAuto && Ui.Message(_settingsForm, L.T("update.manualonly"), L.T("update.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                    Updater.OpenPage(info.PageUrl);
+                return;
+            }
+            if (!Updater.AppDirWritable())
+            {
+                Log.Warn("Update: Programmordner nicht beschreibbar: " + Paths.AppDir);
+                if (!UpdateTestAuto && Ui.Message(_settingsForm, L.F("update.notwritable", Paths.AppDir), L.T("update.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                    Updater.OpenPage(info.PageUrl);
+                return;
+            }
+
+            _updBusy = true;
+            try
+            {
+                _notifier.ShowInfo(L.F("update.downloading", Updater.Display(info.Version)));
+                string staging = await Updater.DownloadAndStageAsync(info, CancellationToken.None);
+                Updater.Apply(staging);
+            }
+            catch (Exception ex)
+            {
+                _updBusy = false;
+                Log.Error("Update fehlgeschlagen", ex);
+                _s.UpdateRemindAfterUtc = DateTime.UtcNow.AddHours(24);
+                SettingsStore.Save(_s);
+                if (!UpdateTestAuto && Ui.Message(_settingsForm, L.F("update.failed", ex.Message), L.T("update.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                    Updater.OpenPage(info.PageUrl);
+                return;
+            }
+
+            try
+            {
+                Updater.StartNewVersion(_opt);
+            }
+            catch (Exception ex)
+            {
+                // Dateien sind getauscht. Die alte Version läuft weiter, beim nächsten Start kommt die neue.
+                _updBusy = false;
+                Log.Error("Update: neue Version nicht gestartet", ex);
+                return;
+            }
+            ExitEva();
+        }
+
         // ---------- ISettingsHost ----------
+
+        public void CheckForUpdatesManual() => CheckForUpdates(true);
 
         public AppSettings Settings => _s;
         public TwitchAuth Auth => _auth;
@@ -400,6 +559,7 @@ namespace Eva
             {
                 _showWait?.Unregister(null);
                 _poll?.Dispose();
+                _updTimer?.Dispose();
                 _bar?.Dispose();
                 if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
                 _menu?.Dispose();

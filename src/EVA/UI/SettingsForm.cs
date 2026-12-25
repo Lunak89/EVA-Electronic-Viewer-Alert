@@ -17,6 +17,7 @@ namespace Eva.UI
         void RequestCheck();
         void Login(IWin32Window owner);
         void OpenSoundFolder();
+        void CheckForUpdatesManual();
     }
 
     internal sealed class SettingsForm : Form
@@ -27,7 +28,7 @@ namespace Eva.UI
         TextBox _txtAdd;
         Label _lblAccount;
         Button _btnLogin, _btnLogout;
-        CheckBox _chkTaskbar, _chkTransparent, _chkAutostart, _chkStartNotify, _chkSounds, _chkQuiet;
+        CheckBox _chkTaskbar, _chkTransparent, _chkAutostart, _chkStartNotify, _chkSounds, _chkQuiet, _chkUpdate;
         NumericUpDown _numOffset;
         ComboBox _cmbLang;
         ToolTip _tips;
@@ -52,7 +53,7 @@ namespace Eva.UI
             Font = SystemFonts.MessageBoxFont;
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(640, 420);
-            Size = new Size(720, _firstRun ? 1010 : 960);
+            Size = new Size(720, _firstRun ? 1050 : 1000);
             _tips?.Dispose();
             _tips = new ToolTip { AutoPopDelay = 15000 };
             ShowInTaskbar = true;
@@ -211,6 +212,15 @@ namespace Eva.UI
             _cmbLang.SelectedIndexChanged += (s, e) => OnLanguageChanged();
             langRow.Controls.Add(_cmbLang);
 
+            var updateRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+            _chkUpdate = Check("settings.autoupdate");
+            _tips.SetToolTip(_chkUpdate, L.T("settings.autoupdate.tip"));
+            var btnUpdate = new Button { Text = L.T("settings.checkupdate"), AutoSize = true, Margin = new Padding(12, 0, 3, 3) };
+            btnUpdate.Click += (s, e) => _host.CheckForUpdatesManual();
+            updateRow.Controls.Add(_chkUpdate);
+            updateRow.Controls.Add(btnUpdate);
+            _chkUpdate.CheckedChanged += (s, e) => Apply(() => S.AutoUpdateCheck = _chkUpdate.Checked);
+
             _chkTaskbar.CheckedChanged += (s, e) => Apply(() => S.TaskbarDisplay = _chkTaskbar.Checked);
             _chkTransparent.CheckedChanged += (s, e) => Apply(() => S.TaskbarTransparent = _chkTransparent.Checked);
             _chkAutostart.CheckedChanged += (s, e) => Apply(() => S.Autostart = _chkAutostart.Checked);
@@ -218,7 +228,7 @@ namespace Eva.UI
             _chkSounds.CheckedChanged += (s, e) => Apply(() => S.SoundsEnabled = _chkSounds.Checked);
             _chkQuiet.CheckedChanged += (s, e) => Apply(() => S.QuietWhenBusy = _chkQuiet.Checked);
 
-            flow.Controls.AddRange(new Control[] { _chkTaskbar, _chkTransparent, offsetRow, _chkAutostart, _chkStartNotify, soundRow, _chkQuiet, langRow });
+            flow.Controls.AddRange(new Control[] { _chkTaskbar, _chkTransparent, offsetRow, _chkAutostart, _chkStartNotify, soundRow, _chkQuiet, updateRow, langRow });
             group.Controls.Add(flow);
             return group;
         }
@@ -289,6 +299,7 @@ namespace Eva.UI
             _chkStartNotify.Checked = S.NotifyAlreadyLiveOnStart;
             _chkSounds.Checked = S.SoundsEnabled;
             _chkQuiet.Checked = S.QuietWhenBusy;
+            _chkUpdate.Checked = S.AutoUpdateCheck;
             _cmbLang.SelectedIndex = S.Language == "de" ? 1 : S.Language == "en" ? 2 : 0;
             _loading = false;
             FillGrid();

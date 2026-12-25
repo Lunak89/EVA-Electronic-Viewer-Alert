@@ -16,6 +16,10 @@ namespace Eva
         public int ExitAfterSeconds;
         public bool TestNotificationOnStart;
         public bool OpenSettings;
+        /// <summary>Nach einem Update: auf das Ende der alten Version warten.</summary>
+        public int WaitPid;
+        /// <summary>Nach einem Update: bisherige Version (für die Erfolgsmeldung).</summary>
+        public string UpdatedFrom;
     }
 
     internal static class Program
@@ -29,6 +33,9 @@ namespace Eva
 
             if (opt.SelfTestDir != null) return SelfTest.Run(opt);
 
+            // Nach einem Update hält die alte Version noch die Sperre: kurz auf ihr Ende warten.
+            if (opt.WaitPid > 0) Update.Updater.WaitForProcess(opt.WaitPid);
+
             string id = "EVA_ElectronicViewerAlert_" + Hash(Paths.LocalDir.ToLowerInvariant());
             using (var mutex = new Mutex(true, "Local\\" + id, out bool first))
             {
@@ -38,6 +45,7 @@ namespace Eva
                     try { using (var ev = EventWaitHandle.OpenExisting("Local\\" + id + "_show")) ev.Set(); } catch { }
                     return 0;
                 }
+                Update.Updater.CleanupAfterUpdate();
                 using (var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\" + id + "_show"))
                 {
                     Application.EnableVisualStyles();
@@ -74,6 +82,8 @@ namespace Eva
                     case "--exit-after": int.TryParse(Next(), out o.ExitAfterSeconds); break;
                     case "--test-notification": o.TestNotificationOnStart = true; break;
                     case "--settings": o.OpenSettings = true; break;
+                    case "--wait-pid": int.TryParse(Next(), out o.WaitPid); break;
+                    case "--updated-from": o.UpdatedFrom = Next(); break;
                 }
             }
             return o;

@@ -20,6 +20,7 @@ Command & Conquer streamt.
 - Symbol im Infobereich mit der Zahl der Live-Kanäle
 - Eigene Töne für Start, Live und Verbindungsverlust (WAV oder MP3)
 - Bei Vollbild still: kein Ton und nichts öffnet sich automatisch
+- Updates einmal am Tag prüfen, Installation erst nach Rückfrage
 - Optionale Twitch-Anmeldung, um gefolgte Kanäle zu importieren
 - Deutsch und Englisch, folgt der Windows-Sprache
 
@@ -37,7 +38,26 @@ Siehe [docs/LIESMICH.txt](docs/LIESMICH.txt). Die Datei liegt auch im ZIP.
   von Twitch. Sie läuft im Browser auf twitch.tv, EVA sieht kein Passwort.
 - Einziges Recht: `user:read:follows` (gefolgte Kanäle lesen).
 - Das Token liegt mit Windows-DPAPI verschlüsselt in `%LOCALAPPDATA%\EVA`.
-- EVA öffnet nur Adressen auf `twitch.tv`.
+- EVA öffnet nur Adressen auf `twitch.tv` und die Release-Seiten dieses
+  Repositorys.
+
+## Updates
+
+- EVA fragt höchstens einmal am Tag `api.github.com` nach dem neuesten
+  Release dieses Repositorys. Entwürfe und Vorabversionen zählen nicht.
+- Installiert wird erst nach Rückfrage. Bei Vollbild fragt EVA später.
+- EVA lädt nur `EVA-x.y.z.zip` aus den Releases dieses Repositorys,
+  vergleicht Größe und SHA-256 mit den Angaben von GitHub und prüft
+  Produktname und Version der neuen `EVA.exe`.
+- Aus der ZIP werden nur `EVA.exe`, `EVA.exe.config`, `LIESMICH.txt` und
+  Dateien in `sounds/` übernommen. Vorhandene Töne werden nie ersetzt.
+- Austausch ohne Hilfsprogramm: Die laufende `EVA.exe` wird in
+  `EVA.exe.old` umbenannt, die neue eingesetzt und gestartet. Die alte
+  Datei löscht die neue Version beim Start. Bei einem Fehler wird der
+  alte Stand wiederhergestellt.
+- Zum Veröffentlichen: Version in `src/EVA/EVA.csproj` erhöhen,
+  `build.ps1` ausführen, Release mit Tag `vX.Y.Z` anlegen und die ZIP
+  anhängen. GitHub erzeugt die SHA-256-Prüfsumme selbst.
 
 ## Hinweis zu Twitch und EA
 
@@ -72,6 +92,9 @@ Twitch-App stehen (`TwitchApp.ClientId`). Anlegen unter
 - `--selftest <Ordner> [--logins a,b]`: Prüflauf ohne Oberfläche
 - `--test-notification`, `--settings`, `--exit-after <Sekunden>`
 - Umgebungsvariablen `EVA_TEST_GQL_BROKEN=1` und `EVA_TEST_POLL_MS=2500`
+- Update-Test (nur zusammen mit `--data`):
+  `EVA_TEST_UPDATE_API=http://127.0.0.1:<Port>/latest.json` und
+  `EVA_TEST_UPDATE_AUTOCONFIRM=1`
 
 ## Aufbau
 
