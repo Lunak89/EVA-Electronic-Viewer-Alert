@@ -4,6 +4,9 @@ EVA meldet Zuschauern unter Windows 10 und 11, sobald ein Twitch-Kanal live
 geht. Dazu gibt es eine Windows-Meldung im Kommandozentralen-Stil und eine
 kleine Anzeige direkt in der Taskleiste, ähnlich wie NetSpeedMonitor.
 
+Ein Projekt von [Lunak89](https://www.twitch.tv/lunak89), der auf Twitch
+Command & Conquer streamt.
+
 *English summary below.*
 
 ## Funktionen
@@ -89,3 +92,6 @@ the taskbar. It works without signing in. An optional Twitch sign-in (device
 code flow, scope `user:read:follows`) lets users import the channels they
 follow. Built with C# and .NET Framework 4.8, so the target PC needs nothing
 extra. Build with `build.ps1`.
+
+A project by [Lunak89](https://www.twitch.tv/lunak89), who streams Command &
+Conquer on Twitch.
