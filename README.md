@@ -12,7 +12,7 @@ Command & Conquer streamt.
 ## Funktionen
 
 - Beliebig viele Kanäle, `lunak89` ist vorbelegt
-- Aktualisierung ohne Anmeldung
+- Live-Status ohne Anmeldung
 - Windows-Meldung mit Banner, Profilbild, Spiel und Titel sowie den Knöpfen
   "Ansehen" und "Schließen"
 - Pro Kanal: melden ja/nein, Stream automatisch öffnen ja/nein
