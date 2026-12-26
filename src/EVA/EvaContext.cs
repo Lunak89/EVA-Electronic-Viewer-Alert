@@ -44,6 +44,7 @@ namespace Eva
         bool _firstCheckDone, _checking, _promptOpen, _connLostPlayed;
         int _broken, _offline;
         Conn _conn = Conn.Unknown;
+        string _lastSource;
         SettingsForm _settingsForm;
         Icon _trayIcon;
 
@@ -143,6 +144,12 @@ namespace Eva
             switch (r.Status)
             {
                 case CheckStatus.Ok:
+                    if (r.Source != _lastSource)
+                    {
+                        Log.Info($"Abfrage über {(r.Source == "helix" ? "Twitch-API (angemeldet)" : r.Source == "gql" ? "Abfrage ohne Anmeldung" : r.Source)}, " +
+                                 $"{r.Channels.Values.Count(c => c.IsLive)} von {r.Channels.Count} live");
+                        _lastSource = r.Source;
+                    }
                     _broken = 0;
                     _offline = 0;
                     _connLostPlayed = false;
@@ -231,6 +238,9 @@ namespace Eva
 
         void OnAuthChanged()
         {
+            // Testschalter: direkt nach der Anmeldung einmal erneuern (nur mit --data)
+            if (_auth.IsLoggedIn && Paths.IsCustom && Environment.GetEnvironmentVariable("EVA_TEST_FORCE_REFRESH") == "1")
+                _ = _auth.ForceRefreshForTestAsync();
             if (!_auth.IsLoggedIn && _auth.LostByTwitch) _notifier.ShowInfo(L.T("authlost"));
             if (_auth.IsLoggedIn && _conn == Conn.LoginNeeded) { _conn = Conn.Unknown; _broken = 0; CheckNow(); }
             _settingsForm?.RefreshAccount();

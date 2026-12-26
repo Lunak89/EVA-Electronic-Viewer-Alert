@@ -205,7 +205,7 @@ namespace Eva.Twitch
                 }
                 if (code == 400 || code == 401)
                 {
-                    Log.Warn("Twitch hat die Anmeldung zurückgewiesen (HTTP " + code + ")");
+                    Log.Warn("Twitch hat die Anmeldung zurückgewiesen (HTTP " + code + "): " + Http.Short(J.Str(root, "message") ?? ""));
                     DeleteToken();
                     LostByTwitch = true;
                     Changed?.Invoke();
@@ -216,6 +216,16 @@ namespace Eva.Twitch
             {
                 _lock.Release();
             }
+        }
+
+        /// <summary>Nur für Tests: Token sofort erneuern (prüft, ob die App als "Öffentlich" angelegt ist).</summary>
+        public async Task<bool> ForceRefreshForTestAsync()
+        {
+            var t = _token;
+            if (t == null) return false;
+            bool ok = await RefreshAsync(t.AccessToken, CancellationToken.None).ConfigureAwait(false);
+            Log.Info("Test: Token erneuern ohne Client Secret: " + (ok ? "OK" : "FEHLGESCHLAGEN"));
+            return ok;
         }
 
         public async Task LogoutAsync()

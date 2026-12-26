@@ -13,7 +13,7 @@ namespace Eva.Twitch
         /// Anlegen unter https://dev.twitch.tv/console, Client-Typ "Öffentlich" (Public).
         /// Die Client-ID ist kein Geheimnis und darf im Programm stehen. Leer = Anmeldung aus.
         /// </summary>
-        public const string ClientId = "";
+        public const string ClientId = "9h3pn8z4oxd7haq5vfbv0w7x1idsly";
 
         public const string Scopes = "user:read:follows";
 
