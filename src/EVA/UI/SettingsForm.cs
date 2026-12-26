@@ -31,7 +31,8 @@ namespace Eva.UI
         Button _btnLogin, _btnLogout;
         CheckBox _chkTaskbar, _chkTransparent, _chkAutostart, _chkStartNotify, _chkSounds, _chkQuiet, _chkUpdate;
         NumericUpDown _numOffset;
-        ComboBox _cmbLang;
+        ComboBox _cmbLang, _cmbBrowser;
+        CheckBox _chkNewWindow;
         ToolTip _tips;
         bool _loading;
 
@@ -54,7 +55,7 @@ namespace Eva.UI
             Font = SystemFonts.MessageBoxFont;
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(640, 420);
-            Size = new Size(720, _firstRun ? 1090 : 1040);
+            Size = new Size(720, _firstRun ? 1190 : 1140);
             _tips?.Dispose();
             _tips = new ToolTip { AutoPopDelay = 15000 };
             ShowInTaskbar = true;
@@ -63,7 +64,7 @@ namespace Eva.UI
             // Alle Zeilen in Inhaltsgröße; bei kleinen Bildschirmen scrollt das Fenster.
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(12), AutoScroll = true };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            for (int i = 0; i < (_firstRun ? 5 : 4); i++) root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            for (int i = 0; i < (_firstRun ? 6 : 5); i++) root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             root.Controls.Add(BuildHeader());
             if (_firstRun)
@@ -78,6 +79,7 @@ namespace Eva.UI
             }
             root.Controls.Add(BuildChannels());
             root.Controls.Add(BuildDisplay());
+            root.Controls.Add(BuildOpen());
             root.Controls.Add(BuildAccount());
             // Knöpfe immer sichtbar am unteren Rand, der Rest scrollt bei Bedarf
             var buttons = BuildButtons();
@@ -235,6 +237,28 @@ namespace Eva.UI
             return group;
         }
 
+        Control BuildOpen()
+        {
+            var group = new GroupBox { Text = L.T("settings.open"), Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(8) };
+            var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
+            var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+            row.Controls.Add(new Label { Text = L.T("settings.browser"), AutoSize = true, Margin = new Padding(0, 6, 4, 0) });
+            _cmbBrowser = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300, AccessibleName = L.T("settings.browser") };
+            _cmbBrowser.Items.Add(L.T("settings.browser.default"));
+            foreach (var b in Open.BrowserLauncher.Installed()) _cmbBrowser.Items.Add(b);
+            _cmbBrowser.SelectedIndexChanged += (s, e) =>
+                Apply(() => S.Browser = _cmbBrowser.SelectedItem is Open.BrowserInfo bi ? bi.Id : "");
+            row.Controls.Add(_cmbBrowser);
+            _chkNewWindow = Check("settings.newwindow");
+            _tips.SetToolTip(_chkNewWindow, L.T("settings.newwindow.tip"));
+            _chkNewWindow.CheckedChanged += (s, e) => Apply(() => S.OpenInNewWindow = _chkNewWindow.Checked);
+            _chkNewWindow.Margin = new Padding(0, 6, 3, 3);
+            flow.Controls.Add(row);
+            flow.Controls.Add(_chkNewWindow);
+            group.Controls.Add(flow);
+            return group;
+        }
+
         Control BuildAccount()
         {
             var group = new GroupBox { Text = L.T("settings.account"), Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(8) };
@@ -330,6 +354,11 @@ namespace Eva.UI
             _chkSounds.Checked = S.SoundsEnabled;
             _chkQuiet.Checked = S.QuietWhenBusy;
             _chkUpdate.Checked = S.AutoUpdateCheck;
+            _chkNewWindow.Checked = S.OpenInNewWindow;
+            _cmbBrowser.SelectedIndex = 0;
+            for (int i = 1; i < _cmbBrowser.Items.Count; i++)
+                if (_cmbBrowser.Items[i] is Open.BrowserInfo bi && string.Equals(bi.Id, S.Browser, StringComparison.OrdinalIgnoreCase))
+                    _cmbBrowser.SelectedIndex = i;
             _cmbLang.SelectedIndex = S.Language == "de" ? 1 : S.Language == "en" ? 2 : 0;
             _loading = false;
             FillGrid();

@@ -34,6 +34,11 @@ namespace Eva
         public DateTime LastUpdateCheckUtc { get; set; } = DateTime.MinValue;
         /// <summary>Nach "Später" erst ab diesem Zeitpunkt wieder fragen.</summary>
         public DateTime UpdateRemindAfterUtc { get; set; } = DateTime.MinValue;
+        /// <summary>Browser-Kennung aus der Windows-Liste, leer = Windows-Standardbrowser.</summary>
+        public string Browser { get; set; } = "";
+        /// <summary>Einrichtungsfrage (Ordner, Autostart, Verknüpfungen) beantwortet.</summary>
+        public bool SetupDone { get; set; }
+        public bool OpenInNewWindow { get; set; }
     }
 
     internal static class Channels

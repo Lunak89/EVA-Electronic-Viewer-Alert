@@ -71,6 +71,8 @@ namespace Eva
                     typeof(NotifyIcon).GetMethod("ShowContextMenu", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(_tray, null);
             };
             _notifier = new Notifier(_tray, _ui);
+            Notifier.OpenSettings = _s;
+            Notifier.ProtocolReady = Open.Protocol.Register(opt);
 
             Toasts.Init();
 
@@ -146,7 +148,7 @@ namespace Eva
                 case CheckStatus.Ok:
                     if (r.Source != _lastSource)
                     {
-                        Log.Info($"Abfrage über {(r.Source == "helix" ? "Twitch-API (angemeldet)" : r.Source == "gql" ? "Abfrage ohne Anmeldung" : r.Source)}, " +
+                        Log.Info($"Abfrage {(r.Source == "helix" ? "über Twitch-API (angemeldet)" : r.Source == "gql" ? "ohne Anmeldung" : r.Source)}, " +
                                  $"{r.Channels.Values.Count(c => c.IsLive)} von {r.Channels.Count} live");
                         _lastSource = r.Source;
                     }
@@ -157,6 +159,7 @@ namespace Eva
                     foreach (var key in _info.Keys.Where(k => !logins.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList())
                         _info.Remove(key);
                     foreach (var ch in r.Channels.Values) _info[ch.Login] = ch;
+                    ApplyDemo();
                     await NotifyNewStreamsAsync();
                     _firstCheckDone = true;
                     break;
@@ -190,6 +193,23 @@ namespace Eva
             UpdateUi();
             _settingsForm?.RefreshStatus();
         }
+
+        /// <summary>
+        /// Vorführmodus für README-Bilder (nur mit --data): EVA_TEST_DEMO_LIVE=kanal zeigt diesen Kanal als live,
+        /// mit seinem echten Titel und EVA_TEST_DEMO_GAME als Spiel.
+        /// </summary>
+        void ApplyDemo()
+        {
+            if (!Paths.IsCustom) return;
+            string demo = Channels.Normalize(Environment.GetEnvironmentVariable("EVA_TEST_DEMO_LIVE"));
+            if (demo == null || !_info.TryGetValue(demo, out ChannelInfo ch) || ch.IsLive) return;
+            ch.IsLive = true;
+            ch.Game = Environment.GetEnvironmentVariable("EVA_TEST_DEMO_GAME") ?? "Command & Conquer";
+            ch.StartedAtUtc = _demoStart;
+            ch.StreamId = "demo";
+        }
+
+        readonly DateTime _demoStart = DateTime.UtcNow;
 
         async Task NotifyNewStreamsAsync()
         {
@@ -317,6 +337,7 @@ namespace Eva
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.check"), null, (s, e) => CheckNow()));
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.update"), null, (s, e) => CheckForUpdates(true)));
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.settings"), null, (s, e) => OpenSettings()));
+            _menu.Items.Add(new ToolStripMenuItem(L.T("menu.folder"), null, (s, e) => OpenFolder(Paths.AppDir)));
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.logs"), null, (s, e) => OpenFolder(Paths.LocalDir)));
             _menu.Items.Add(new ToolStripSeparator());
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.exit"), null, (s, e) => ExitEva()));
@@ -545,7 +566,8 @@ namespace Eva
                 L.T("uninstall.item.autostart"),
                 L.T("uninstall.item.settings"),
                 L.T("uninstall.item.cache"),
-                L.T("uninstall.item.registry")
+                L.T("uninstall.item.registry"),
+                L.T("uninstall.item.shortcuts")
             };
             if (_auth.IsLoggedIn) items.Add(L.T("uninstall.item.login"));
             string text = L.T("uninstall.intro") + "\n\n" + string.Join("\n", items.Select(i => "• " + i)) +

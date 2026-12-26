@@ -68,7 +68,11 @@ namespace Eva
                 }
             }
 
-            // 4) Datenordner. Ab hier schreibt EVA nichts mehr.
+            // 4) Verknüpfungen und Adressschema eva-open (im Testmodus liegen die Verknüpfungen im Datenordner)
+            Setup.Installer.RemoveShortcuts(problems);
+            Open.Protocol.Unregister();
+
+            // 5) Datenordner. Ab hier schreibt EVA nichts mehr.
             Log.Info("Entfernen: lösche " + Paths.RoamingDir + " und " + Paths.LocalDir);
             Done = true;
             DeleteDir(Paths.RoamingDir, problems);

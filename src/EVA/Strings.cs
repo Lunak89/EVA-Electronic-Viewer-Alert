@@ -258,6 +258,42 @@ namespace Eva
             },
             ["update.done"] = new[] { "EVA wurde von v{0} auf {1} aktualisiert.", "EVA was updated from v{0} to {1}." },
 
+            // Einrichtung
+            ["setup.title"] = new[] { "EVA einrichten", "Set up EVA" },
+            ["setup.temp"] = new[]
+            {
+                "EVA läuft gerade aus einem temporären Ordner, vermutlich direkt aus der ZIP-Datei:\n{0}\n\n" +
+                "Diesen Ordner löscht Windows oder das Entpackprogramm wieder. Dann findet der Autostart EVA nicht mehr, und Updates klappen nicht.",
+                "EVA is currently running from a temporary folder, probably straight from the ZIP file:\n{0}\n\n" +
+                "Windows or the unzip program deletes this folder again. Autostart then can't find EVA, and updates fail."
+            },
+            ["setup.intro"] = new[] { "Wie soll EVA eingerichtet werden? Adminrechte sind dafür nicht nötig.", "How should EVA be set up? No admin rights needed." },
+            ["setup.copy"] = new[] { "EVA hierhin kopieren und von dort starten:", "Copy EVA here and start it from there:" },
+            ["setup.copy.hint"] = new[]
+            {
+                "Das ist der übliche Ort für Programme, die ohne Adminrechte laufen. Finden kannst du EVA über das Startmenü oder die Windows-Suche.",
+                "This is the usual place for programs that run without admin rights. You find EVA via the Start menu or Windows search."
+            },
+            ["setup.autostart"] = new[] { "Mit Windows starten", "Start with Windows" },
+            ["setup.startmenu"] = new[] { "Eintrag im Startmenü (auch für die Windows-Suche)", "Start menu entry (also for Windows search)" },
+            ["setup.desktop"] = new[] { "Verknüpfung auf dem Desktop", "Desktop shortcut" },
+            ["setup.ok"] = new[] { "Einrichten", "Set up" },
+            ["setup.skip"] = new[] { "Ohne Einrichtung starten", "Start without setup" },
+            ["setup.skip.temp"] = new[] { "Trotzdem von hier starten", "Start from here anyway" },
+            ["setup.failed"] = new[] { "EVA konnte nicht kopiert werden: {0}\n\nEVA startet erst einmal von hier.", "EVA could not be copied: {0}\n\nEVA starts from here for now." },
+            ["menu.folder"] = new[] { "EVA-Ordner öffnen", "Open EVA folder" },
+
+            // Stream öffnen
+            ["settings.open"] = new[] { "Stream öffnen", "Opening streams" },
+            ["settings.browser"] = new[] { "Browser:", "Browser:" },
+            ["settings.browser.default"] = new[] { "Windows-Standardbrowser", "Windows default browser" },
+            ["settings.newwindow"] = new[] { "Als neues Fenster öffnen (statt als neuer Tab)", "Open as a new window (instead of a new tab)" },
+            ["settings.newwindow.tip"] = new[]
+            {
+                "Klappt mit Chrome, Edge, Firefox, Brave, Vivaldi und Opera. Bei anderen Browsern öffnet sich ein Tab.",
+                "Works with Chrome, Edge, Firefox, Brave, Vivaldi and Opera. Other browsers open a tab."
+            },
+
             // Entfernen
             ["settings.uninstall"] = new[] { "EVA entfernen …", "Remove EVA …" },
             ["settings.uninstall.tip"] = new[]
@@ -270,7 +306,8 @@ namespace Eva
             ["uninstall.item.autostart"] = new[] { "Autostart-Eintrag", "Autostart entry" },
             ["uninstall.item.settings"] = new[] { "Einstellungen und Kanalliste", "Settings and channel list" },
             ["uninstall.item.cache"] = new[] { "Zwischenspeicher und Protokoll", "Cache and log" },
-            ["uninstall.item.registry"] = new[] { "Eintrag für Windows-Meldungen in der Registry", "Registry entry for Windows notifications" },
+            ["uninstall.item.registry"] = new[] { "Einträge für Windows-Meldungen in der Registry", "Registry entries for Windows notifications" },
+            ["uninstall.item.shortcuts"] = new[] { "Verknüpfungen im Startmenü und auf dem Desktop", "Shortcuts in the Start menu and on the desktop" },
             ["uninstall.item.login"] = new[] { "Twitch-Anmeldung (wird bei Twitch widerrufen)", "Twitch sign-in (revoked at Twitch)" },
             ["uninstall.outro"] = new[]
             {

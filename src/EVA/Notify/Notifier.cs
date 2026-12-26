@@ -73,7 +73,8 @@ namespace Eva.Notify
         static string BuildXml(ChannelInfo ch, string title, string line2, string line3, string hero, string avatar, bool silent)
         {
             var sb = new StringBuilder();
-            sb.Append($"<toast launch=\"{Esc(ch.Url)}\" activationType=\"protocol\" duration=\"long\" useButtonStyle=\"true\">");
+            string target = ClickTarget(ch);
+            sb.Append($"<toast launch=\"{Esc(target)}\" activationType=\"protocol\" duration=\"long\" useButtonStyle=\"true\">");
             sb.Append("<visual><binding template=\"ToastGeneric\">");
             sb.Append($"<text>{Esc(title)}</text>");
             if (!string.IsNullOrEmpty(line2)) sb.Append($"<text>{Esc(line2)}</text>");
@@ -83,7 +84,7 @@ namespace Eva.Notify
             if (avatar != null) sb.Append($"<image placement=\"appLogoOverride\" src=\"{Esc(avatar)}\"/>");
             sb.Append("</binding></visual>");
             sb.Append("<actions>");
-            sb.Append($"<action content=\"{Esc(L.T("toast.watch"))}\" activationType=\"protocol\" arguments=\"{Esc(ch.Url)}\" hint-buttonStyle=\"Success\"/>");
+            sb.Append($"<action content=\"{Esc(L.T("toast.watch"))}\" activationType=\"protocol\" arguments=\"{Esc(target)}\" hint-buttonStyle=\"Success\"/>");
             sb.Append($"<action content=\"{Esc(L.T("toast.close"))}\" activationType=\"system\" arguments=\"dismiss\"/>");
             sb.Append("</actions>");
             if (silent) sb.Append("<audio silent=\"true\"/>");
@@ -93,7 +94,13 @@ namespace Eva.Notify
 
         static string Esc(string s) => SecurityElement.Escape(s ?? "");
 
-        /// <summary>Öffnet nur Twitch-Adressen im Standardbrowser.</summary>
+        /// <summary>Einstellungen fürs Öffnen (Browser, neues Fenster). Setzt EvaContext bzw. der --open-Aufruf.</summary>
+        public static AppSettings OpenSettings { get; set; }
+
+        /// <summary>True, wenn das Adressschema eva-open registriert ist (dann laufen Klicks auf Meldungen über EVA).</summary>
+        public static bool ProtocolReady { get; set; }
+
+        /// <summary>Öffnet nur Twitch-Adressen, im gewählten Browser.</summary>
         public static void OpenUrl(string url)
         {
             if (!Uri.TryCreate(url, UriKind.Absolute, out Uri u) || u.Scheme != Uri.UriSchemeHttps ||
@@ -102,8 +109,11 @@ namespace Eva.Notify
                 Log.Warn("Adresse nicht geöffnet (kein twitch.tv): " + url);
                 return;
             }
-            try { Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); }
-            catch (Exception ex) { Log.Error("Browser nicht geöffnet", ex); }
+            Open.BrowserLauncher.Open(u, OpenSettings);
         }
+
+        /// <summary>Ziel für Klicks in der Meldung: eva-open bei eigenen Öffnen-Einstellungen, sonst die Twitch-Adresse.</summary>
+        static string ClickTarget(ChannelInfo ch) =>
+            ProtocolReady && Open.BrowserLauncher.IsCustom(OpenSettings) ? Open.Protocol.UrlFor(ch.Login) : ch.Url;
     }
 }
