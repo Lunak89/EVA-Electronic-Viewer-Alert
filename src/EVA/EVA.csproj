@@ -13,7 +13,7 @@
     <ApplicationIcon>Resources\eva.ico</ApplicationIcon>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Product>EVA - Electronic Viewer Alert</Product>
     <AssemblyTitle>EVA - Electronic Viewer Alert</AssemblyTitle>
     <Description>Meldet, wenn Twitch-Kanaele live gehen.</Description>

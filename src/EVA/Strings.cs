@@ -69,6 +69,10 @@ namespace Eva
                 "EVA then runs in the notification area and on the taskbar and alerts you as soon as someone goes live."
             },
             ["settings.channels"] = new[] { "Kanäle", "Channels" },
+            ["tab.channels"] = new[] { "Kanäle", "Channels" },
+            ["tab.display"] = new[] { "Anzeige", "Display" },
+            ["tab.open"] = new[] { "Stream öffnen", "Opening streams" },
+            ["tab.account"] = new[] { "Twitch-Konto", "Twitch account" },
             ["col.channel"] = new[] { "Kanal", "Channel" },
             ["col.status"] = new[] { "Status", "Status" },
             ["col.notify"] = new[] { "Melden", "Notify" },

@@ -9,6 +9,10 @@ Command & Conquer streamt.
 
 *English summary below.*
 
+## So sieht EVA aus
+
+![Einstellungen von EVA mit Reitern](docs/images/settings.png)
+
 ## Funktionen
 
 - Beliebig viele Kanäle, `lunak89` ist vorbelegt
@@ -21,8 +25,11 @@ Command & Conquer streamt.
 - Eigene Töne für Start, Live und Verbindungsverlust (WAV oder MP3)
 - Bei Vollbild still: kein Ton und nichts öffnet sich automatisch
 - Updates einmal am Tag prüfen, Installation erst nach Rückfrage
-- "EVA entfernen" in den Einstellungen räumt Autostart, Daten und
-  Registry-Eintrag auf
+- "EVA entfernen" in den Einstellungen räumt Autostart, Daten,
+  Verknüpfungen und Registry-Einträge auf
+- Einrichtung beim ersten Start: Kopie nach `%LOCALAPPDATA%\Programs\EVA`,
+  Startmenü-Eintrag, Autostart nach Rückfrage, Hinweis beim Start aus der ZIP
+- Streams im gewählten Browser öffnen, auf Wunsch als neues Fenster
 - Optionale Twitch-Anmeldung, um gefolgte Kanäle zu importieren
 - Deutsch und Englisch, folgt der Windows-Sprache
 

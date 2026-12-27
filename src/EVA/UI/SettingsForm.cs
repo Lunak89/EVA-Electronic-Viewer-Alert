@@ -54,43 +54,65 @@ namespace Eva.UI
             AutoScaleMode = AutoScaleMode.Dpi;
             Font = SystemFonts.MessageBoxFont;
             StartPosition = FormStartPosition.CenterScreen;
-            MinimumSize = new Size(640, 420);
-            Size = new Size(720, _firstRun ? 1190 : 1140);
+            MinimumSize = new Size(640, 520);
+            Size = new Size(720, _firstRun ? 700 : 640);
             _tips?.Dispose();
             _tips = new ToolTip { AutoPopDelay = 15000 };
             ShowInTaskbar = true;
             KeyPreview = true;
 
-            // Alle Zeilen in Inhaltsgröße; bei kleinen Bildschirmen scrollt das Fenster.
-            var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(12), AutoScroll = true };
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            for (int i = 0; i < (_firstRun ? 6 : 5); i++) root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            // Reiter statt einer langen Seite, damit das Fenster auch auf kleinen Bildschirmen passt
+            var top = new Panel { Dock = DockStyle.Top, Height = 66, Padding = new Padding(12, 12, 12, 0) };
+            var header = BuildHeader();
+            header.Dock = DockStyle.Fill;
+            top.Controls.Add(header);
 
-            root.Controls.Add(BuildHeader());
+            var tabs = new TabControl { Dock = DockStyle.Fill, Padding = new Point(14, 5) };
+            var tabWrap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 8, 12, 0) };
+            tabWrap.Controls.Add(tabs);
+
+            var channelsPage = Page("tab.channels");
+            var channels = BuildChannels();
+            channels.Dock = DockStyle.Fill;
+            channelsPage.Controls.Add(channels);
             if (_firstRun)
             {
-                root.Controls.Add(new Label
+                channelsPage.Controls.Add(new Label
                 {
                     Text = L.T("settings.welcome"),
+                    Dock = DockStyle.Top,
                     AutoSize = true,
-                    MaximumSize = new Size(660, 0),
-                    Margin = new Padding(0, 8, 0, 4)
+                    MaximumSize = new Size(640, 0),
+                    Padding = new Padding(0, 0, 0, 8)
                 });
             }
-            root.Controls.Add(BuildChannels());
-            root.Controls.Add(BuildDisplay());
-            root.Controls.Add(BuildOpen());
-            root.Controls.Add(BuildAccount());
+            tabs.TabPages.Add(channelsPage);
+            tabs.TabPages.Add(PageWith("tab.display", BuildDisplay()));
+            tabs.TabPages.Add(PageWith("tab.open", BuildOpen()));
+            tabs.TabPages.Add(PageWith("tab.account", BuildAccount()));
+            var root = tabWrap;
             // Knöpfe immer sichtbar am unteren Rand, der Rest scrollt bei Bedarf
             var buttons = BuildButtons();
             buttons.Dock = DockStyle.Bottom;
             buttons.Padding = new Padding(12, 6, 12, 10);
             Controls.Add(buttons);
+            Controls.Add(top);
             Controls.Add(root);
             root.BringToFront();
             ResumeLayout(true);
 
             LoadValues();
+        }
+
+        TabPage Page(string key) =>
+            new TabPage(L.T(key)) { Padding = new Padding(10), UseVisualStyleBackColor = true, AutoScroll = true };
+
+        TabPage PageWith(string key, Control content)
+        {
+            var p = Page(key);
+            content.Dock = DockStyle.Top;
+            p.Controls.Add(content);
+            return p;
         }
 
         Control BuildHeader()
