@@ -39,22 +39,24 @@ namespace Eva.UI
             AutoScaleMode = AutoScaleMode.Dpi;
             Font = SystemFonts.MessageBoxFont;
             StartPosition = FormStartPosition.CenterParent;
-            Size = new Size(460, 560);
-            MinimumSize = new Size(380, 400);
+            Size = new Size(560, 600);
+            MinimumSize = new Size(480, 420);
             ShowInTaskbar = false;
             MinimizeBox = false;
 
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(12) };
+            // Spalte auf Fensterbreite begrenzen, sonst ragen die Knöpfe rechts heraus
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-            _info = new Label { Text = L.T("import.loading"), AutoSize = true, MaximumSize = new Size(420, 0), Margin = new Padding(0, 0, 0, 6) };
+            _info = new Label { Text = L.T("import.loading"), AutoSize = true, MaximumSize = new Size(500, 0), Margin = new Padding(0, 0, 0, 6) };
 
             var filterRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Dock = DockStyle.Fill };
             filterRow.Controls.Add(new Label { Text = L.T("import.filter"), AutoSize = true, Margin = new Padding(0, 6, 4, 0) });
-            _filter = new TextBox { Width = 200, AccessibleName = L.T("import.filter") };
+            _filter = new TextBox { Width = 180, AccessibleName = L.T("import.filter") };
             _filter.TextChanged += (s, e) => Fill();
             var all = new Button { Text = L.T("import.all"), AutoSize = true };
             all.Click += (s, e) => SetAll(true);

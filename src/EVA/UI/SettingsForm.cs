@@ -230,7 +230,7 @@ namespace Eva.UI
             _tips.SetToolTip(_chkQuiet, L.T("settings.quiet.tip"));
             _tips.SetToolTip(_numOffset, L.T("settings.offset.tip"));
 
-            var langRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 6, 0, 0) };
+            var langRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 6, 0, 0), Padding = new Padding(0, 0, 0, 6) };
             langRow.Controls.Add(new Label { Text = L.T("settings.language"), AutoSize = true, Margin = new Padding(0, 6, 4, 0) });
             _cmbLang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260, AccessibleName = "Sprache / Language" };
             _cmbLang.Items.AddRange(new object[] { L.T("lang.auto"), L.T("lang.de"), L.T("lang.en") });
@@ -263,7 +263,7 @@ namespace Eva.UI
         {
             var group = new GroupBox { Text = L.T("settings.open"), Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(8) };
             var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
-            var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+            var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Padding = new Padding(0, 0, 0, 6) };
             row.Controls.Add(new Label { Text = L.T("settings.browser"), AutoSize = true, Margin = new Padding(0, 6, 4, 0) });
             _cmbBrowser = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300, AccessibleName = L.T("settings.browser") };
             _cmbBrowser.Items.Add(L.T("settings.browser.default"));

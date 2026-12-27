@@ -101,7 +101,8 @@ namespace Eva
             _showWait = ThreadPool.RegisterWaitForSingleObject(showEvent,
                 (state, timedOut) => _ui.Post(_ => OpenSettings(), null), null, -1, false);
 
-            if (_s.SoundsEnabled && !(_s.QuietWhenBusy && QuietState.IsBusy())) Sounds.Play(SoundKind.Start);
+            // Start-Ton nur beim Start von Hand, nicht beim Autostart mit der Windows-Anmeldung oder nach einem Update
+            if (!opt.Autostart && _s.SoundsEnabled && !(_s.QuietWhenBusy && QuietState.IsBusy())) Sounds.Play(SoundKind.Start);
 
             // Erste Abfrage kurz nach dem Start, damit Fenster und Taskleiste zuerst stehen.
             Delay(1500, CheckNow);
