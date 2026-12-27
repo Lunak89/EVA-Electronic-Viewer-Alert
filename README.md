@@ -1,5 +1,13 @@
 # EVA – Electronic Viewer Alert
 
+<p align="center">
+  <a href="https://github.com/Lunak89/EVA-Electronic-Viewer-Alert/releases/latest">
+    <img src="https://img.shields.io/github/v/release/Lunak89/EVA-Electronic-Viewer-Alert?label=Download&style=for-the-badge&color=2ea04a" alt="Download EVA">
+  </a>
+  <br>
+  <a href="https://github.com/Lunak89/EVA-Electronic-Viewer-Alert/releases/latest"><b>Download / Herunterladen</b></a>
+</p>
+
 EVA meldet Zuschauern unter Windows 10 und 11, sobald ein Twitch-Kanal live
 geht. Dazu gibt es eine Windows-Meldung im Kommandozentralen-Stil und eine
 kleine Anzeige direkt in der Taskleiste, ähnlich wie NetSpeedMonitor.
