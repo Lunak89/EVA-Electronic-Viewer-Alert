@@ -11,6 +11,10 @@ Command & Conquer streamt.
 
 ## So sieht EVA aus
 
+![Windows-Meldung von EVA, wenn lunak89 live geht](docs/images/notification.png)
+
+![Anzeige in der Taskleiste: drei Kanäle live](docs/images/taskbar.png)
+
 ![Einstellungen von EVA mit Reitern](docs/images/settings.png)
 
 ## Funktionen
