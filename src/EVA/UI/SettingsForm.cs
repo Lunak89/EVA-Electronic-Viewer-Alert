@@ -172,9 +172,9 @@ namespace Eva.UI
                 BackgroundColor = SystemColors.Window,
                 AccessibleName = L.T("settings.channels")
             };
-            _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "login", HeaderText = L.T("col.channel"), ReadOnly = true, FillWeight = 30 });
-            _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "status", HeaderText = L.T("col.status"), ReadOnly = true, FillWeight = 34 });
-            _grid.Columns.Add(new DataGridViewCheckBoxColumn { Name = "notify", HeaderText = L.T("col.notify"), FillWeight = 14, ToolTipText = L.T("col.notify.tip") });
+            _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "login", HeaderText = L.T("col.channel"), ReadOnly = true, FillWeight = 28 });
+            _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "status", HeaderText = L.T("col.status"), ReadOnly = true, FillWeight = 32 });
+            _grid.Columns.Add(new DataGridViewCheckBoxColumn { Name = "notify", HeaderText = L.T("col.notify"), FillWeight = 18, ToolTipText = L.T("col.notify.tip") });
             _grid.Columns.Add(new DataGridViewCheckBoxColumn { Name = "auto", HeaderText = L.T("col.autoopen"), FillWeight = 22, ToolTipText = L.T("col.autoopen.tip") });
             _grid.CurrentCellDirtyStateChanged += (s, e) =>
             {

@@ -75,7 +75,7 @@ namespace Eva
             ["tab.account"] = new[] { "Twitch-Konto", "Twitch account" },
             ["col.channel"] = new[] { "Kanal", "Channel" },
             ["col.status"] = new[] { "Status", "Status" },
-            ["col.notify"] = new[] { "Melden", "Notify" },
+            ["col.notify"] = new[] { "Live-Alarm", "Live alert" },
             ["col.autoopen"] = new[] { "Auto-Öffnen", "Auto-open" },
             ["col.autoopen.tip"] = new[] { "Stream beim Live-Start automatisch im Browser öffnen", "Open the stream in the browser automatically when it goes live" },
             ["col.notify.tip"] = new[] { "Windows-Meldung zeigen, wenn der Kanal live geht", "Show a Windows notification when the channel goes live" },
@@ -184,7 +184,7 @@ namespace Eva
             // Import
             ["import.title"] = new[] { "Twitch-Follows importieren", "Import Twitch follows" },
             ["import.loading"] = new[] { "Lade gefolgte Kanäle …", "Loading followed channels …" },
-            ["import.count"] = new[] { "{0} gefolgte Kanäle, {1} davon schon in deiner Liste. Wähle aus, welche EVA melden soll.", "{0} followed channels, {1} of them already in your list. Choose which ones EVA should report." },
+            ["import.count"] = new[] { "{0} gefolgte Kanäle, {1} davon schon in deiner Liste. Wähle aus, für welche EVA einen Live-Alarm geben soll.", "{0} followed channels, {1} of them already in your list. Choose which ones should get a live alert." },
             ["import.filter"] = new[] { "Suchen:", "Search:" },
             ["import.all"] = new[] { "Alle", "All" },
             ["import.none"] = new[] { "Keine", "None" },
