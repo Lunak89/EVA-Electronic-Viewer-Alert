@@ -65,7 +65,8 @@ Entfernen
 Hinweis
   Ohne Anmeldung fragt EVA dieselbe oeffentliche Schnittstelle ab, die
   auch die Twitch-Webseite nutzt. Sie ist nicht offiziell. Aendert Twitch
-  sie, meldet EVA das und bietet die Anmeldung an.
+  sie, meldet EVA das und bietet die Anmeldung an. Mit Anmeldung nutzt
+  EVA nur die offizielle Twitch-API.
 
 
 ENGLISH
@@ -129,4 +130,4 @@ Uninstall
 Note
   Without a sign-in, EVA uses the same public interface the Twitch website
   uses. It is not official. If Twitch changes it, EVA tells you and offers
-  the sign-in.
+  the sign-in. When signed in, EVA only uses the official Twitch API.

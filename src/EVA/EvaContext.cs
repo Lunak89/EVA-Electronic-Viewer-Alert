@@ -366,7 +366,8 @@ namespace Eva
                 ChannelInfo ch = _info.TryGetValue(login, out var known) ? known.Clone() : null;
                 if (ch == null || ch.ProfileImageUrl == null)
                 {
-                    var r = await GqlClient.FetchAsync(new[] { login }, CancellationToken.None);
+                    // Angemeldet über die offizielle API, sonst ohne Anmeldung
+                    var r = await _checker.CheckAsync(new List<string> { login }, CancellationToken.None);
                     if (r.Channels.TryGetValue(login, out var fetched)) ch = fetched;
                 }
                 ch = ch ?? new ChannelInfo { Login = login };

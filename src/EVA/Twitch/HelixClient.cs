@@ -150,9 +150,16 @@ namespace Eva.Twitch
             if (logins.Count == 0) return new CheckResult { Source = "none" };
             if (_auth.IsLoggedIn)
             {
+                // Angemeldet ausschließlich über die offizielle API (Lunaks Wunsch), kein Rückfall auf GQL.
                 var r = await Helix.FetchAsync(logins, ct).ConfigureAwait(false);
-                if (r.Status == CheckStatus.Ok || r.Status == CheckStatus.Offline) return r;
-                Log.Warn($"Helix: {r.Status} {r.Error} – versuche Abfrage ohne Anmeldung");
+                if (r.Status == CheckStatus.Broken)
+                {
+                    Log.Warn($"Twitch-API: {r.Error} – nächster Versuch bei der nächsten Abfrage");
+                    r.Status = CheckStatus.Offline;
+                }
+                // AuthLost: Twitch hat die Anmeldung zurückgewiesen, EVA ist danach abgemeldet
+                // und fragt ab der nächsten Abfrage ohne Anmeldung ab.
+                return r;
             }
             return await GqlClient.FetchAsync(logins, ct).ConfigureAwait(false);
         }

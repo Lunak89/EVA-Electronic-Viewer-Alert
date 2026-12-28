@@ -50,6 +50,8 @@ Siehe [docs/LIESMICH.txt](docs/LIESMICH.txt). Die Datei liegt auch im ZIP.
 - Ohne Anmeldung fragt EVA dieselbe öffentliche Schnittstelle ab wie die
   Twitch-Webseite (`gql.twitch.tv`). Sie ist nicht offiziell dokumentiert.
   Ändert Twitch sie, zeigt EVA einen Hinweis und bietet die Anmeldung an.
+- Mit Anmeldung fragt EVA ausschließlich die offizielle Twitch-API ab,
+  nicht mehr `gql.twitch.tv`.
 - Die Anmeldung ist freiwillig und nutzt den
   [Device Code Flow](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/)
   von Twitch. Sie läuft im Browser auf twitch.tv, EVA sieht kein Passwort.
