@@ -219,9 +219,18 @@ namespace Eva
             {
                 if (!_info.TryGetValue(entry.Login, out ChannelInfo ch) || !ch.IsLive) continue;
                 if (!_notified.Add(ch.StreamKey)) continue;
-                if (!entry.Notify) continue;
                 if (!_firstCheckDone && !_s.NotifyAlreadyLiveOnStart) continue;
-                Log.Info($"{ch.Login} ist live: {ch.Game} – {ch.Title}");
+                Log.Info($"{ch.Login} ist live: {ch.Game} – {ch.Title} (Live-Alarm={entry.Notify}, Auto-Öffnen={entry.AutoOpen})");
+                if (!entry.Notify)
+                {
+                    // Auto-Öffnen gilt auch ohne Live-Alarm: Stream öffnen, aber keine Meldung und kein Ton
+                    if (entry.AutoOpen && !(_s.QuietWhenBusy && QuietState.IsBusy()))
+                    {
+                        Log.Info("Öffne automatisch (ohne Live-Alarm) " + ch.Url);
+                        Notifier.OpenUrl(ch.Url);
+                    }
+                    continue;
+                }
                 try
                 {
                     await _notifier.ShowLiveAsync(ch.Clone(), _s, entry.AutoOpen, !soundUsed, false);
