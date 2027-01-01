@@ -107,7 +107,7 @@ namespace Eva.Update
 
             string tag = J.Str(root, "tag_name");
             Version version = ParseVersion(tag);
-            if (version == null) return (null, "Versionsnummer unlesbar: " + tag);
+            if (version == null) return (null, L.F("error.update.version", tag));
 
             var info = new ReleaseInfo { Version = version, Tag = tag, PageUrl = SafePage(J.Str(root, "html_url")) };
             foreach (object a in J.Arr(root, "assets") ?? new object[0])
@@ -178,10 +178,10 @@ namespace Eva.Update
         /// <summary>Lädt die ZIP, prüft Größe und SHA-256 und packt nur erlaubte Dateien in einen Zwischenordner.</summary>
         public static async Task<string> DownloadAndStageAsync(ReleaseInfo r, CancellationToken ct)
         {
-            if (r.AssetUrl == null) throw new InvalidOperationException("Keine EVA-ZIP im Release");
-            if (r.Sha256 == null) throw new InvalidOperationException("Keine Prüfsumme im Release");
-            if (!IsAllowedAsset(r.AssetUrl)) throw new InvalidOperationException("Unerwartete Download-Adresse: " + r.AssetUrl);
-            if (r.AssetSize <= 0 || r.AssetSize > MaxZipBytes) throw new InvalidOperationException("Unerwartete Dateigröße: " + r.AssetSize);
+            if (r.AssetUrl == null) throw new InvalidOperationException(L.T("error.update.nozip"));
+            if (r.Sha256 == null) throw new InvalidOperationException(L.T("error.update.nohash"));
+            if (!IsAllowedAsset(r.AssetUrl)) throw new InvalidOperationException(L.F("error.update.url", r.AssetUrl));
+            if (r.AssetSize <= 0 || r.AssetSize > MaxZipBytes) throw new InvalidOperationException(L.F("error.update.size", r.AssetSize));
 
             CleanUpdateDir();
             Directory.CreateDirectory(UpdateDir);
@@ -202,17 +202,17 @@ namespace Eva.Update
                     while ((n = await src.ReadAsync(buffer, 0, buffer.Length, ct).ConfigureAwait(false)) > 0)
                     {
                         total += n;
-                        if (total > MaxZipBytes) throw new InvalidOperationException("Download zu groß");
+                        if (total > MaxZipBytes) throw new InvalidOperationException(L.T("error.update.toobig"));
                         await dst.WriteAsync(buffer, 0, n, ct).ConfigureAwait(false);
                     }
                 }
             }
 
             long size = new FileInfo(zip).Length;
-            if (size != r.AssetSize) throw new InvalidOperationException($"Größe passt nicht ({size} statt {r.AssetSize})");
+            if (size != r.AssetSize) throw new InvalidOperationException(L.F("error.update.sizemismatch", size, r.AssetSize));
             string hash = Sha256File(zip);
             if (!string.Equals(hash, r.Sha256, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Prüfsumme passt nicht");
+                throw new InvalidOperationException(L.T("error.update.hash"));
             Log.Info("Update: Prüfsumme stimmt (" + hash + ")");
 
             using (var archive = ZipFile.OpenRead(zip))
@@ -227,7 +227,7 @@ namespace Eva.Update
                         Log.Warn("Update: Datei übersprungen (nicht erwartet): " + name);
                         continue;
                     }
-                    if (entry.Length > MaxEntryBytes) throw new InvalidOperationException("Datei zu groß: " + name);
+                    if (entry.Length > MaxEntryBytes) throw new InvalidOperationException(L.F("error.update.filetoobig", name));
                     string target = Path.Combine(staging, name.Replace('/', Path.DirectorySeparatorChar));
                     Directory.CreateDirectory(Path.GetDirectoryName(target));
                     entry.ExtractToFile(target, true);
@@ -235,13 +235,13 @@ namespace Eva.Update
             }
 
             string newExe = Path.Combine(staging, "EVA.exe");
-            if (!File.Exists(newExe)) throw new InvalidOperationException("EVA.exe fehlt in der ZIP");
+            if (!File.Exists(newExe)) throw new InvalidOperationException(L.T("error.update.noexe"));
             var fvi = FileVersionInfo.GetVersionInfo(newExe);
             Version fileVersion = ParseVersion(fvi.FileVersion);
             if (fvi.ProductName == null || fvi.ProductName.IndexOf("EVA", StringComparison.Ordinal) < 0)
-                throw new InvalidOperationException("Die Datei ist keine EVA.exe");
+                throw new InvalidOperationException(L.T("error.update.notexe"));
             if (fileVersion == null || fileVersion != r.Version)
-                throw new InvalidOperationException($"Version der EVA.exe ({fvi.FileVersion}) passt nicht zum Release ({Display(r.Version)})");
+                throw new InvalidOperationException(L.F("error.update.exeversion", fvi.FileVersion, Display(r.Version)));
 
             File.Delete(zip);
             return staging;

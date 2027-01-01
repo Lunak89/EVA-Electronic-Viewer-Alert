@@ -233,7 +233,8 @@ namespace Eva.UI
             var langRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 6, 0, 0), Padding = new Padding(0, 0, 0, 6) };
             langRow.Controls.Add(new Label { Text = L.T("settings.language"), AutoSize = true, Margin = new Padding(0, 6, 4, 0) });
             _cmbLang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260, AccessibleName = "Sprache / Language" };
-            _cmbLang.Items.AddRange(new object[] { L.T("lang.auto"), L.T("lang.de"), L.T("lang.en") });
+            _cmbLang.Items.Add(L.T("lang.auto"));
+            foreach (var language in L.Languages) _cmbLang.Items.Add(language.name);
             _cmbLang.SelectedIndexChanged += (s, e) => OnLanguageChanged();
             langRow.Controls.Add(_cmbLang);
 
@@ -293,7 +294,7 @@ namespace Eva.UI
             _btnLogout.Click += async (s, e) => { _btnLogout.Enabled = false; await _host.Auth.LogoutAsync(); RefreshAccount(); };
             var link = new LinkLabel { Text = L.T("settings.whatcan"), AutoSize = true, Margin = new Padding(12, 8, 3, 3) };
             link.LinkClicked += (s, e) =>
-                Ui.Message(this, L.T("login.explain"), L.T("settings.whatcan"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                Ui.Message(this, L.F("login.explain", TwitchApp.LoginRequiredFrom), L.T("settings.whatcan"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             row.Controls.AddRange(new Control[] { _btnLogin, _btnLogout, link });
             flow.Controls.Add(_lblAccount);
             flow.Controls.Add(row);
@@ -381,7 +382,8 @@ namespace Eva.UI
             for (int i = 1; i < _cmbBrowser.Items.Count; i++)
                 if (_cmbBrowser.Items[i] is Open.BrowserInfo bi && string.Equals(bi.Id, S.Browser, StringComparison.OrdinalIgnoreCase))
                     _cmbBrowser.SelectedIndex = i;
-            _cmbLang.SelectedIndex = S.Language == "de" ? 1 : S.Language == "en" ? 2 : 0;
+            // Eintrag 0 ist "Automatisch", danach folgen die Sprachen in der Reihenfolge von L.Languages
+            _cmbLang.SelectedIndex = L.Languages.Select(l => l.code).ToList().IndexOf(S.Language) + 1;
             _loading = false;
             FillGrid();
             RefreshAccount();
@@ -421,15 +423,18 @@ namespace Eva.UI
             var auth = _host.Auth;
             if (!TwitchApp.IsConfigured)
             {
-                _lblAccount.Text = L.T("settings.notlogged") + " " + L.T("settings.notconfigured");
+                _lblAccount.Text = L.F("settings.notlogged", TwitchApp.LoginRequiredFrom - 1) + " " + L.T("settings.notconfigured");
                 _btnLogin.Enabled = false;
                 _btnLogout.Visible = false;
                 return;
             }
             bool reconnect = !auth.IsLoggedIn && S.ReconnectNeeded;
+            bool blocked = !auth.IsLoggedIn && TwitchApp.NeedsLogin(S.Channels.Count);
             _lblAccount.Text = auth.IsLoggedIn ? L.F("settings.logged", auth.Login)
-                : L.T(reconnect ? "settings.reconnect" : "settings.notlogged");
-            _lblAccount.ForeColor = reconnect ? Color.FromArgb(0xB0, 0x50, 0x00) : SystemColors.ControlText;
+                : blocked ? L.F("settings.limit", TwitchApp.LoginRequiredFrom)
+                : reconnect ? L.T("settings.reconnect")
+                : L.F("settings.notlogged", TwitchApp.LoginRequiredFrom - 1);
+            _lblAccount.ForeColor = reconnect || blocked ? Color.FromArgb(0xB0, 0x50, 0x00) : SystemColors.ControlText;
             _btnLogin.Text = L.T(reconnect ? "settings.reconnect.button" : "settings.login");
             _btnLogin.Visible = !auth.IsLoggedIn;
             _btnLogin.Enabled = true;
@@ -464,6 +469,13 @@ namespace Eva.UI
                 Ui.Message(this, L.F("settings.exists", login), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
+            if (!_host.Auth.IsLoggedIn && TwitchApp.NeedsLogin(S.Channels.Count + 1))
+            {
+                if (Ui.Message(this, L.F("limit.add", TwitchApp.LoginRequiredFrom), L.T("limit.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                _host.Login(this);
+                RefreshAccount();
+                if (!_host.Auth.IsLoggedIn) return;
+            }
             S.Channels.Add(new ChannelEntry { Login = login });
             _txtAdd.Clear();
             FillGrid();
@@ -476,6 +488,7 @@ namespace Eva.UI
             if (logins.Count == 0) return;
             S.Channels.RemoveAll(c => logins.Contains(c.Login));
             FillGrid();
+            RefreshAccount();
             _host.SettingsChanged(true, false);
         }
 
@@ -506,7 +519,7 @@ namespace Eva.UI
         void OnLanguageChanged()
         {
             if (_loading) return;
-            S.Language = _cmbLang.SelectedIndex == 1 ? "de" : _cmbLang.SelectedIndex == 2 ? "en" : "auto";
+            S.Language = _cmbLang.SelectedIndex > 0 ? L.Languages.ElementAt(_cmbLang.SelectedIndex - 1).code : "auto";
             _host.SettingsChanged(false, true);
             Build(); // Texte in neuer Sprache
         }

@@ -29,11 +29,11 @@ namespace Eva
                 try
                 {
                     if (!Task.Run(() => auth.LogoutAsync()).Wait(10000))
-                        problems.Add("Twitch-Anmeldung: Zeitüberschreitung beim Widerruf");
+                        problems.Add(L.T("error.revoke.timeout"));
                 }
                 catch (Exception ex)
                 {
-                    problems.Add("Twitch-Anmeldung: " + ex.GetBaseException().Message);
+                    problems.Add(L.F("error.revoke", ex.GetBaseException().Message));
                 }
             }
 

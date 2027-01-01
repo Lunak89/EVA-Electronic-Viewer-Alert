@@ -134,7 +134,7 @@ namespace Eva.Twitch
                     };
                     var v = await ValidateAsync(t.AccessToken, ct).ConfigureAwait(false);
                     if (v == null || !v.Value.valid)
-                        throw new InvalidOperationException("Token-Prüfung fehlgeschlagen");
+                        throw new InvalidOperationException(L.T("error.tokencheck"));
                     t.Login = v.Value.login;
                     t.UserId = v.Value.userId;
                     t.ValidatedUtc = DateTime.UtcNow;

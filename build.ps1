@@ -13,6 +13,9 @@ if (-not (Test-Path (Join-Path $root 'sounds\live.wav'))) {
     & (Join-Path $root 'tools\make_placeholder_sounds.ps1')
 }
 
+# Fehlt eine Uebersetzung oder ein Textschluessel, bricht das Bauen hier ab
+& (Join-Path $root 'tools\check_lang.ps1')
+
 dotnet build $proj -c $Configuration --nologo -v minimal
 if ($LASTEXITCODE -ne 0) { throw 'Build fehlgeschlagen' }
 

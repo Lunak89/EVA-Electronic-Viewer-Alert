@@ -38,7 +38,7 @@ namespace Eva.UI
 
             var root = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Padding = new Padding(14), Dock = DockStyle.Fill };
 
-            var explain = new Label { Text = L.T("login.explain"), AutoSize = true, MaximumSize = new Size(520, 0), Margin = new Padding(0, 0, 0, 10) };
+            var explain = new Label { Text = L.F("login.explain", Twitch.TwitchApp.LoginRequiredFrom), AutoSize = true, MaximumSize = new Size(520, 0), Margin = new Padding(0, 0, 0, 10) };
 
             _codePanel = new Panel { AutoSize = true, Visible = false, BackColor = Branding.Bg, Padding = new Padding(10), Margin = new Padding(0, 0, 0, 8) };
             var codeFlow = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Branding.Bg };

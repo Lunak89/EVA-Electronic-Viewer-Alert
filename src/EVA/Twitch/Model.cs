@@ -18,6 +18,12 @@ namespace Eva.Twitch
         public const string Scopes = "user:read:follows";
 
         public static bool IsConfigured => !string.IsNullOrWhiteSpace(ClientId);
+
+        /// <summary>Ab so vielen Kanälen in der Liste ist die Anmeldung Pflicht.</summary>
+        public const int LoginRequiredFrom = 20;
+
+        /// <summary>Ohne eingerichtete Anmeldung (leere Client-ID) gilt die Grenze nicht.</summary>
+        public static bool NeedsLogin(int channelCount) => IsConfigured && channelCount >= LoginRequiredFrom;
     }
 
     public sealed class ChannelInfo
@@ -50,7 +56,9 @@ namespace Eva.Twitch
         /// <summary>Antwort passt nicht mehr (z. B. GQL gesperrt oder geändert).</summary>
         Broken,
         /// <summary>Anmeldung ungültig und nicht erneuerbar.</summary>
-        AuthLost
+        AuthLost,
+        /// <summary>Zu viele Kanäle für die Abfrage ohne Anmeldung.</summary>
+        LoginLimit
     }
 
     public sealed class CheckResult

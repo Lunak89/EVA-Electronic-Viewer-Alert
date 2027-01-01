@@ -32,7 +32,7 @@ Command & Conquer streamt.
 ### Funktionen
 
 - Beliebig viele Kanäle, `lunak89` ist vorbelegt
-- Live-Status ohne Anmeldung
+- Live-Status ohne Anmeldung (bis 19 Kanäle)
 - Windows-Meldung mit Banner, Profilbild, Spiel und Titel sowie den Knöpfen
   "Ansehen" und "Schließen"
 - Pro Kanal: Live-Alarm ja/nein, Stream automatisch öffnen ja/nein
@@ -46,7 +46,7 @@ Command & Conquer streamt.
 - Einrichtung beim ersten Start: Kopie nach `%LOCALAPPDATA%\Programs\EVA`,
   Startmenü-Eintrag, Autostart nach Rückfrage, Hinweis beim Start aus der ZIP
 - Streams im gewählten Browser öffnen, auf Wunsch als neues Fenster
-- Optionale Twitch-Anmeldung, um gefolgte Kanäle zu importieren
+- Twitch-Anmeldung, um gefolgte Kanäle zu importieren, ab 20 Kanälen Pflicht
 - Deutsch und Englisch, folgt der Windows-Sprache
 
 ### Download und Start
@@ -69,7 +69,9 @@ im ZIP.
   Ändert Twitch sie, zeigt EVA einen Hinweis und bietet die Anmeldung an.
 - Mit Anmeldung fragt EVA ausschließlich die offizielle Twitch-API ab,
   nicht mehr `gql.twitch.tv`.
-- Die Anmeldung ist freiwillig und nutzt den
+- Bis 19 Kanäle ist die Anmeldung freiwillig. Ab 20 Kanälen in der Liste ist
+  sie Pflicht, ohne sie prüft EVA dann nicht, wer live ist.
+- Die Anmeldung nutzt den
   [Device Code Flow](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/)
   von Twitch. Sie läuft im Browser auf twitch.tv, EVA sieht kein Passwort.
 - Einziges Recht: `user:read:follows` (gefolgte Kanäle lesen).
@@ -172,7 +174,7 @@ and can be switched to English in the settings.
 ### Features
 
 - Any number of channels, `lunak89` is preset
-- Live status without signing in
+- Live status without signing in (up to 19 channels)
 - Windows notification with banner, profile picture, game and title, plus
   "Watch" and "Close" buttons
 - Per channel: live alert yes/no, open stream automatically yes/no
@@ -186,7 +188,7 @@ and can be switched to English in the settings.
 - Setup on first start: copy to `%LOCALAPPDATA%\Programs\EVA`, Start menu
   entry, autostart after asking, hint when started from the ZIP
 - Opens streams in the browser of your choice, optionally as a new window
-- Optional Twitch sign-in to import the channels you follow
+- Twitch sign-in to import the channels you follow, required from 20 channels
 - German and English, follows the Windows language
 
 ### Download and start
@@ -208,7 +210,9 @@ file is also in the ZIP.
   changes it, EVA shows a notice and offers the sign-in.
 - When signed in, EVA only uses the official Twitch API, no longer
   `gql.twitch.tv`.
-- Signing in is optional and uses Twitch's
+- Up to 19 channels, signing in is optional. From 20 channels in your list it
+  is required; without it EVA does not check who is live.
+- Signing in uses Twitch's
   [device code flow](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/).
   It happens in your browser on twitch.tv, EVA never sees a password.
 - Only permission: `user:read:follows` (read followed channels).

@@ -34,12 +34,14 @@ Updates
   Liegt EVA in einem Ordner ohne Schreibrecht (z. B. C:\Programme),
   oeffnet EVA stattdessen die Download-Seite.
 
-Anmeldung bei Twitch (freiwillig)
-  EVA funktioniert ohne Anmeldung. Mit Anmeldung kann EVA die Kanaele
-  uebernehmen, denen du folgst. Die Anmeldung laeuft in deinem Browser
-  direkt auf twitch.tv. EVA sieht dein Passwort nie und darf nur die Liste
-  deiner gefolgten Kanaele lesen. Zuruecknehmen: "Abmelden" in EVA oder
-  auf twitch.tv unter Einstellungen > Verbindungen.
+Anmeldung bei Twitch (ab 20 Kanaelen Pflicht)
+  Bis 19 Kanaele funktioniert EVA ohne Anmeldung. Ab 20 Kanaelen in der
+  Liste ist sie Pflicht, ohne sie prueft EVA dann nicht, wer live ist.
+  Mit Anmeldung kann EVA auch die Kanaele uebernehmen, denen du folgst.
+  Die Anmeldung laeuft in deinem Browser direkt auf twitch.tv. EVA sieht
+  dein Passwort nie und darf nur die Liste deiner gefolgten Kanaele lesen.
+  Zuruecknehmen: "Abmelden" in EVA oder auf twitch.tv unter
+  Einstellungen > Verbindungen.
 
 Was EVA speichert
   - Einstellungen: %APPDATA%\EVA
@@ -100,12 +102,13 @@ Updates
   If EVA sits in a folder it cannot write to (e.g. C:\Program Files), it
   opens the download page instead.
 
-Twitch sign-in (optional)
-  EVA works without signing in. With a sign-in, EVA can import the
-  channels you follow. You sign in in your own browser directly on
-  twitch.tv. EVA never sees your password and can only read your list of
-  followed channels. Undo: "Sign out" in EVA or on twitch.tv under
-  Settings > Connections.
+Twitch sign-in (required from 20 channels)
+  Up to 19 channels, EVA works without signing in. From 20 channels in
+  your list a sign-in is required; without it EVA does not check who is
+  live. With a sign-in, EVA can also import the channels you follow. You
+  sign in in your own browser directly on twitch.tv. EVA never sees your
+  password and can only read your list of followed channels. Undo: "Sign
+  out" in EVA or on twitch.tv under Settings > Connections.
 
 What EVA stores
   - Settings: %APPDATA%\EVA

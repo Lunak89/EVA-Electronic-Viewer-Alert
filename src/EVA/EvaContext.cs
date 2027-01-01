@@ -21,7 +21,7 @@ namespace Eva
         const int BrokenThreshold = 3;
         const int OfflineThreshold = 2;
 
-        enum Conn { Unknown, Ok, Offline, LoginNeeded }
+        enum Conn { Unknown, Ok, Offline, LoginNeeded, LoginLimit }
 
         readonly Options _opt;
         readonly SynchronizationContext _ui;
@@ -41,7 +41,7 @@ namespace Eva
 
         readonly Dictionary<string, ChannelInfo> _info = new Dictionary<string, ChannelInfo>(StringComparer.OrdinalIgnoreCase);
         readonly HashSet<string> _notified = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        bool _firstCheckDone, _checking, _promptOpen, _connLostPlayed;
+        bool _firstCheckDone, _checking, _promptOpen, _connLostPlayed, _limitPrompted;
         int _broken, _offline;
         Conn _conn = Conn.Unknown;
         string _lastSource;
@@ -186,6 +186,17 @@ namespace Eva
                     _ui.Post(_ => CheckNow(), null);
                     break;
 
+                case CheckStatus.LoginLimit:
+                    if (_conn != Conn.LoginLimit)
+                        Log.Warn($"{logins.Count} Kanäle ohne Anmeldung: ab {TwitchApp.LoginRequiredFrom} wird erst nach der Anmeldung geprüft");
+                    _conn = Conn.LoginLimit;
+                    _info.Clear(); // keinen veralteten Live-Status anzeigen
+                    _lastSource = null;
+                    _offline = 0;
+                    _broken = 0;
+                    _ui.Post(_ => PromptLimit(), null);
+                    break;
+
                 case CheckStatus.Broken:
                     _broken++;
                     Log.Warn($"Abfrage ohne Anmeldung gestört ({_broken}x): {r.Error}");
@@ -272,6 +283,32 @@ namespace Eva
             }
         }
 
+        /// <summary>Hinweis auf die Kanalgrenze, einmal je Programmlauf bzw. nach jeder Abmeldung.</summary>
+        void PromptLimit()
+        {
+            // Bei Vollbild oder offenem Dialog: die nächste Abfrage versucht es wieder
+            if (_limitPrompted || _promptOpen || _updPromptOpen || _auth.IsLoggedIn || QuietState.IsBusy()) return;
+            _limitPrompted = true;
+            _promptOpen = true;
+            try
+            {
+                if (_s.ReconnectNeeded)
+                {
+                    // Nicht gleich danach noch "Bitte neu verbinden" zeigen
+                    _s.ReconnectRemindAfterUtc = DateTime.UtcNow.AddHours(24);
+                    SettingsStore.Save(_s);
+                }
+                Log.Info("Hinweis: Anmeldung wegen Kanalzahl nötig");
+                if (Ui.Message(_settingsForm, L.F("limit.paused", _s.Channels.Count, TwitchApp.LoginRequiredFrom), L.T("limit.title"),
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                    ShowLogin(_settingsForm);
+            }
+            finally
+            {
+                _promptOpen = false;
+            }
+        }
+
         void OnAuthChanged()
         {
             // Testschalter: direkt nach der Anmeldung einmal erneuern (nur mit --data)
@@ -291,7 +328,9 @@ namespace Eva
                 _s.ReconnectNoAsk = false;
                 SettingsStore.Save(_s);
             }
-            if (_auth.IsLoggedIn && _conn == Conn.LoginNeeded) { _conn = Conn.Unknown; _broken = 0; CheckNow(); }
+            if (_auth.IsLoggedIn) _limitPrompted = false;
+            if (_auth.IsLoggedIn && (_conn == Conn.LoginNeeded || _conn == Conn.LoginLimit)) { _conn = Conn.Unknown; _broken = 0; CheckNow(); }
+            else if (!_auth.IsLoggedIn && TwitchApp.NeedsLogin(_s.Channels.Count)) _ui.Post(_ => CheckNow(), null);
             _settingsForm?.RefreshAccount();
         }
 
@@ -307,7 +346,10 @@ namespace Eva
                 _s.ReconnectRemindAfterUtc = DateTime.UtcNow.AddHours(24);
                 SettingsStore.Save(_s);
                 Log.Info("Hinweis: Bitte neu verbinden");
-                var r = Ui.Choice(_settingsForm, L.T("reconnect.text"), L.T("reconnect.title"), MessageBoxIcon.Information,
+                bool limit = TwitchApp.NeedsLogin(_s.Channels.Count);
+                if (limit) _limitPrompted = true;
+                string text = limit ? L.F("reconnect.text.limit", TwitchApp.LoginRequiredFrom) : L.T("reconnect.text");
+                var r = Ui.Choice(_settingsForm, text, L.T("reconnect.title"), MessageBoxIcon.Information,
                     (L.T("reconnect.now"), DialogResult.Yes),
                     (L.T("reconnect.later"), DialogResult.No),
                     (L.T("reconnect.never"), DialogResult.Ignore));
@@ -332,10 +374,11 @@ namespace Eva
         void UpdateUi()
         {
             var live = LiveChannels();
-            bool problem = _conn == Conn.Offline || _conn == Conn.LoginNeeded;
+            bool problem = _conn == Conn.Offline || _conn == Conn.LoginNeeded || _conn == Conn.LoginLimit;
 
             string status;
             if (_conn == Conn.LoginNeeded) status = L.T("status.login");
+            else if (_conn == Conn.LoginLimit) status = L.F("status.limit", TwitchApp.LoginRequiredFrom);
             else if (_conn == Conn.Offline) status = L.T("status.offline");
             else if (_s.Channels.Count == 0) status = L.T("status.nochannels");
             else if (!_firstCheckDone) status = L.T("status.starting");
@@ -352,7 +395,7 @@ namespace Eva
             _tray.Icon = _trayIcon;
             old?.Dispose();
 
-            if (_conn == Conn.LoginNeeded)
+            if (_conn == Conn.LoginNeeded || _conn == Conn.LoginLimit)
                 _bar.SetContent("EVA", L.T("bar.login"), Branding.Amber, Branding.Amber);
             else if (_conn == Conn.Offline)
                 _bar.SetContent("EVA", L.T("bar.noconn"), Branding.Amber, Branding.Amber);
@@ -375,11 +418,14 @@ namespace Eva
 
             if (_s.ReconnectNeeded && !_auth.IsLoggedIn)
                 _menu.Items.Add(new ToolStripMenuItem(L.T("menu.reconnect"), null, (s, e) => ShowLogin(_settingsForm)) { ForeColor = Color.DarkOrange });
+            else if (_conn == Conn.LoginLimit)
+                _menu.Items.Add(new ToolStripMenuItem(L.T("settings.login"), null, (s, e) => ShowLogin(_settingsForm)) { ForeColor = Color.DarkOrange });
 
             var live = LiveChannels();
             if (live.Count == 0)
             {
                 string text = _conn == Conn.LoginNeeded ? L.T("status.login")
+                    : _conn == Conn.LoginLimit ? L.F("status.limit", TwitchApp.LoginRequiredFrom)
                     : _conn == Conn.Offline ? L.T("status.offline")
                     : _s.Channels.Count == 0 ? L.T("status.nochannels")
                     : L.T("status.nobody");

@@ -37,6 +37,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Oberflächentexte: jede Datei Lang\<code>.json wird als Sprache eingebettet -->
+    <EmbeddedResource Include="Lang\*.json" LogicalName="Eva.Lang.%(Filename).json" WithCulture="false" />
     <None Include="..\..\sounds\*.wav;..\..\sounds\*.mp3;..\..\sounds\LIESMICH.txt" Link="sounds\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

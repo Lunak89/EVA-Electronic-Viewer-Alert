@@ -77,7 +77,7 @@ namespace Eva.Twitch
         {
             var list = new List<(string, string)>();
             string userId = _auth.UserId;
-            if (string.IsNullOrEmpty(userId)) throw new InvalidOperationException("Nicht angemeldet");
+            if (string.IsNullOrEmpty(userId)) throw new InvalidOperationException(L.T("error.notsignedin"));
             string cursor = null;
             for (int page = 0; page < 50; page++)
             {
@@ -99,7 +99,7 @@ namespace Eva.Twitch
         async Task<(CheckStatus status, object root, string error)> GetAsync(string path, CancellationToken ct, bool retried = false)
         {
             string token = await _auth.GetAccessTokenAsync(ct).ConfigureAwait(false);
-            if (token == null) return (CheckStatus.AuthLost, null, "keine gültige Anmeldung");
+            if (token == null) return (CheckStatus.AuthLost, null, L.T("error.nosession"));
 
             int code;
             string text;
@@ -162,6 +162,7 @@ namespace Eva.Twitch
                 // und fragt ab der nächsten Abfrage ohne Anmeldung ab.
                 return r;
             }
+            if (TwitchApp.NeedsLogin(logins.Count)) return CheckResult.Fail(CheckStatus.LoginLimit, "none", null);
             return await GqlClient.FetchAsync(logins, ct).ConfigureAwait(false);
         }
     }

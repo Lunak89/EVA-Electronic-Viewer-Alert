@@ -20,7 +20,7 @@ namespace Eva.Open
                 string data = string.IsNullOrEmpty(opt.DataDir) ? "" : $"--data \"{opt.DataDir}\" ";
                 using (var k = Registry.CurrentUser.CreateSubKey(Key))
                 {
-                    k.SetValue(null, "URL:EVA – Stream öffnen");
+                    k.SetValue(null, L.T("protocol.name"));
                     k.SetValue("URL Protocol", "");
                     using (var icon = k.CreateSubKey("DefaultIcon")) icon.SetValue(null, $"\"{exe}\",0");
                     using (var cmd = k.CreateSubKey(@"shell\open\command"))

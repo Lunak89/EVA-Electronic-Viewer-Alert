@@ -47,7 +47,7 @@ namespace Eva.UI
             if (owner is Form f && !f.IsDisposed && f.Visible)
                 return MessageBox.Show(owner, text, title, buttons, icon);
             var choices = buttons == MessageBoxButtons.YesNo
-                ? new[] { (L.German ? "Ja" : "Yes", DialogResult.Yes), (L.German ? "Nein" : "No", DialogResult.No) }
+                ? new[] { (L.T("common.yes"), DialogResult.Yes), (L.T("common.no"), DialogResult.No) }
                 : new[] { ("OK", DialogResult.OK) };
             return Choice(null, text, title, icon, choices);
         }

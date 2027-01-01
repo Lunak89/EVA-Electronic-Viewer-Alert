@@ -117,7 +117,7 @@ namespace Eva
                 list.Add(c);
             }
             s.Channels = list;
-            if (s.Language != "de" && s.Language != "en") s.Language = "auto";
+            if (!L.IsAvailable(s.Language)) s.Language = "auto";
             s.TaskbarOffset = Math.Max(0, Math.Min(2000, s.TaskbarOffset));
         }
     }
