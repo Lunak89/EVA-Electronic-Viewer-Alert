@@ -52,11 +52,7 @@ namespace Eva.Notify
                 }, null);
             }
 
-            if (autoOpen && !quiet && !isTest)
-            {
-                Log.Info("Öffne automatisch " + ch.Url);
-                OpenUrl(ch.Url);
-            }
+            if (autoOpen && !quiet && !isTest) AutoOpen(ch);
         }
 
         /// <summary>Einfache Hinweis-Meldung ohne Banner und ohne Ton.</summary>
@@ -99,6 +95,32 @@ namespace Eva.Notify
 
         /// <summary>True, wenn das Adressschema eva-open registriert ist (dann laufen Klicks auf Meldungen über EVA).</summary>
         public static bool ProtocolReady { get; set; }
+
+        /// <summary>Anmeldestatus für "Stumm starten". Setzt EvaContext.</summary>
+        public static Func<bool> IsLoggedIn { get; set; }
+
+        /// <summary>
+        /// Adresse fürs Auto-Öffnen: mit "Stumm starten" und Anmeldung der Player ohne Ton, sonst die Kanalseite.
+        /// Klicks auf "Ansehen" nutzen immer die Kanalseite.
+        /// </summary>
+        internal static string AutoOpenUrl(ChannelInfo ch, AppSettings s, bool loggedIn) =>
+            s != null && s.AutoOpenMuted && loggedIn && Channels.IsValid(ch.Login) ? ch.MutedPlayerUrl : ch.Url;
+
+        /// <summary>Öffnet einen Stream, der gerade live gegangen ist (Auto-Öffnen).</summary>
+        public static void AutoOpen(ChannelInfo ch)
+        {
+            bool loggedIn = IsLoggedIn?.Invoke() ?? false;
+            string url = AutoOpenUrl(ch, OpenSettings, loggedIn);
+            if (url == ch.Url)
+            {
+                if (OpenSettings?.AutoOpenMuted == true && !loggedIn) Log.Info("Stumm starten braucht eine Anmeldung, öffne die Kanalseite");
+                Log.Info("Öffne automatisch " + url);
+                OpenUrl(url);
+                return;
+            }
+            Log.Info("Öffne automatisch stumm " + url);
+            Open.BrowserLauncher.Open(new Uri(url), OpenSettings);
+        }
 
         /// <summary>Öffnet nur Twitch-Adressen, im gewählten Browser.</summary>
         public static void OpenUrl(string url)

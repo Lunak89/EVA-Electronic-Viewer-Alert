@@ -40,6 +40,13 @@ namespace Eva.Twitch
         public int Viewers;
 
         public string Url => "https://www.twitch.tv/" + Login;
+
+        /// <summary>
+        /// Twitchs Popout-Player ohne Ton. Die Kanalseite ignoriert "muted", der Player beachtet es
+        /// (getestet 01.01.2027). Ohne Chat; den Ton schaltet man im Player ein.
+        /// </summary>
+        public string MutedPlayerUrl =>
+            "https://player.twitch.tv/?channel=" + Uri.EscapeDataString(Login ?? "") + "&parent=twitch.tv&muted=true&player=popout";
         public string Name => string.IsNullOrEmpty(DisplayName) ? Login : DisplayName;
 
         /// <summary>Kennung eines Streams, gleich für GQL und Helix (Startzeit auf die Minute).</summary>

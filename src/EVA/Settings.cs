@@ -43,6 +43,8 @@ namespace Eva
         public bool ReconnectNoAsk { get; set; }
         public DateTime ReconnectRemindAfterUtc { get; set; } = DateTime.MinValue;
         public bool OpenInNewWindow { get; set; }
+        /// <summary>Auto-Öffnen startet den Twitch-Player stumm (nur mit Anmeldung, sonst Kanalseite).</summary>
+        public bool AutoOpenMuted { get; set; }
     }
 
     internal static class Channels

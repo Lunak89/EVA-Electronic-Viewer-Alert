@@ -32,7 +32,7 @@ namespace Eva.UI
         CheckBox _chkTaskbar, _chkTransparent, _chkAutostart, _chkStartNotify, _chkSounds, _chkQuiet, _chkUpdate;
         NumericUpDown _numOffset;
         ComboBox _cmbLang, _cmbBrowser;
-        CheckBox _chkNewWindow;
+        CheckBox _chkNewWindow, _chkAutoMuted;
         ToolTip _tips;
         bool _loading;
 
@@ -276,10 +276,38 @@ namespace Eva.UI
             _tips.SetToolTip(_chkNewWindow, L.T("settings.newwindow.tip"));
             _chkNewWindow.CheckedChanged += (s, e) => Apply(() => S.OpenInNewWindow = _chkNewWindow.Checked);
             _chkNewWindow.Margin = new Padding(0, 6, 3, 3);
+            _chkAutoMuted = Check("settings.automuted");
+            _tips.SetToolTip(_chkAutoMuted, L.T("settings.automuted.tip"));
+            _chkAutoMuted.CheckedChanged += (s, e) => OnAutoMutedChanged();
             flow.Controls.Add(row);
             flow.Controls.Add(_chkNewWindow);
+            flow.Controls.Add(_chkAutoMuted);
             group.Controls.Add(flow);
             return group;
+        }
+
+        /// <summary>Stumm starten ist eine neue Funktion und braucht eine Anmeldung: beim Einschalten dazu auffordern.</summary>
+        void OnAutoMutedChanged()
+        {
+            if (_loading) return;
+            if (_chkAutoMuted.Checked && !_host.Auth.IsLoggedIn)
+            {
+                if (!TwitchApp.IsConfigured)
+                    Ui.Message(this, L.T("settings.notconfigured"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                else if (Ui.Message(this, L.T("settings.automuted.needlogin"), L.T("limit.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                {
+                    _host.Login(this);
+                    RefreshAccount();
+                }
+                if (!_host.Auth.IsLoggedIn)
+                {
+                    _loading = true;
+                    _chkAutoMuted.Checked = false;
+                    _loading = false;
+                    return;
+                }
+            }
+            Apply(() => S.AutoOpenMuted = _chkAutoMuted.Checked);
         }
 
         Control BuildAccount()
@@ -378,6 +406,7 @@ namespace Eva.UI
             _chkQuiet.Checked = S.QuietWhenBusy;
             _chkUpdate.Checked = S.AutoUpdateCheck;
             _chkNewWindow.Checked = S.OpenInNewWindow;
+            _chkAutoMuted.Checked = S.AutoOpenMuted;
             _cmbBrowser.SelectedIndex = 0;
             for (int i = 1; i < _cmbBrowser.Items.Count; i++)
                 if (_cmbBrowser.Items[i] is Open.BrowserInfo bi && string.Equals(bi.Id, S.Browser, StringComparison.OrdinalIgnoreCase))

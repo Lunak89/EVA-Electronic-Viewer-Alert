@@ -72,6 +72,7 @@ namespace Eva
             };
             _notifier = new Notifier(_tray, _ui);
             Notifier.OpenSettings = _s;
+            Notifier.IsLoggedIn = () => _auth.IsLoggedIn;
             Notifier.ProtocolReady = Open.Protocol.Register(opt);
 
             Toasts.Init();
@@ -242,10 +243,7 @@ namespace Eva
                 {
                     // Auto-Öffnen gilt auch ohne Live-Alarm: Stream öffnen, aber keine Meldung und kein Ton
                     if (entry.AutoOpen && !(_s.QuietWhenBusy && QuietState.IsBusy()))
-                    {
-                        Log.Info("Öffne automatisch (ohne Live-Alarm) " + ch.Url);
-                        Notifier.OpenUrl(ch.Url);
-                    }
+                        Notifier.AutoOpen(ch);
                     continue;
                 }
                 try
