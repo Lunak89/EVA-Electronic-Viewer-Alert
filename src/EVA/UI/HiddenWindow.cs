@@ -39,17 +39,15 @@ namespace Eva.UI
     internal static class Ui
     {
         /// <summary>
-        /// Meldungsfenster. Mit sichtbarem EVA-Fenster als normale MessageBox, sonst als eigenes Fenster,
-        /// das über allem liegt (Windows lässt Hintergrund-Apps sonst nicht nach vorne).
+        /// Meldungsfenster, immer als eigenes Fenster über allem (Windows lässt Hintergrund-Apps sonst nicht
+        /// nach vorne). Keine MessageBox: deren Knöpfe folgen der Windows-Sprache, nicht der von EVA.
         /// </summary>
         public static DialogResult Message(IWin32Window owner, string text, string title, MessageBoxButtons buttons, MessageBoxIcon icon)
         {
-            if (owner is Form f && !f.IsDisposed && f.Visible)
-                return MessageBox.Show(owner, text, title, buttons, icon);
             var choices = buttons == MessageBoxButtons.YesNo
                 ? new[] { (L.T("common.yes"), DialogResult.Yes), (L.T("common.no"), DialogResult.No) }
                 : new[] { ("OK", DialogResult.OK) };
-            return Choice(null, text, title, icon, choices);
+            return Choice(owner, text, title, icon, choices);
         }
 
         /// <summary>
@@ -118,8 +116,13 @@ namespace Eva.UI
             protected override void OnLoad(EventArgs e)
             {
                 base.OnLoad(e);
-                Rectangle wa = Screen.FromPoint(Cursor.Position).WorkingArea;
-                Location = new Point(wa.Left + (wa.Width - Width) / 2, wa.Top + (wa.Height - Height) / 2);
+                // Über dem EVA-Fenster, sonst mittig auf dem Bildschirm mit dem Mauszeiger
+                Rectangle wa = Owner != null ? Screen.FromControl(Owner).WorkingArea : Screen.FromPoint(Cursor.Position).WorkingArea;
+                Rectangle area = Owner != null ? Owner.Bounds : wa;
+                int x = area.Left + (area.Width - Width) / 2, y = area.Top + (area.Height - Height) / 2;
+                x = Math.Max(wa.Left, Math.Min(x, wa.Right - Width));
+                y = Math.Max(wa.Top, Math.Min(y, wa.Bottom - Height));
+                Location = new Point(x, y);
             }
 
             readonly Button _first;
