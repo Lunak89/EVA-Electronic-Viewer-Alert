@@ -426,7 +426,11 @@ namespace Eva.UI
                 _btnLogout.Visible = false;
                 return;
             }
-            _lblAccount.Text = auth.IsLoggedIn ? L.F("settings.logged", auth.Login) : L.T("settings.notlogged");
+            bool reconnect = !auth.IsLoggedIn && S.ReconnectNeeded;
+            _lblAccount.Text = auth.IsLoggedIn ? L.F("settings.logged", auth.Login)
+                : L.T(reconnect ? "settings.reconnect" : "settings.notlogged");
+            _lblAccount.ForeColor = reconnect ? Color.FromArgb(0xB0, 0x50, 0x00) : SystemColors.ControlText;
+            _btnLogin.Text = L.T(reconnect ? "settings.reconnect.button" : "settings.login");
             _btnLogin.Visible = !auth.IsLoggedIn;
             _btnLogin.Enabled = true;
             _btnLogout.Visible = auth.IsLoggedIn;

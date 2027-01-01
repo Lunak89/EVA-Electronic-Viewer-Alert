@@ -209,11 +209,25 @@ namespace Eva
                 "Twitch changed access without signing in. This EVA version currently cannot check who is live. " +
                 "Please check whether a new EVA version is available."
             },
-            ["authlost"] = new[]
+            ["reconnect.title"] = new[] { "Bitte neu verbinden", "Please reconnect" },
+            ["reconnect.text"] = new[]
             {
-                "Deine Twitch-Anmeldung ist abgelaufen. EVA prüft ohne Anmeldung weiter. Für den Follow-Import kannst du dich in den Einstellungen neu anmelden.",
-                "Your Twitch sign-in expired. EVA keeps checking without it. You can sign in again in the settings to import follows."
+                "Deine Anmeldung bei Twitch ist abgelaufen oder wurde zurückgenommen.\n\n" +
+                "EVA prüft solange ohne Anmeldung weiter. Funktionen, die eine Anmeldung brauchen, gehen erst wieder, " +
+                "wenn du dich neu verbindest.",
+                "Your Twitch sign-in has expired or was revoked.\n\n" +
+                "EVA keeps checking without it for now. Features that need a sign-in only work again after you reconnect."
             },
+            ["reconnect.now"] = new[] { "Jetzt neu verbinden", "Reconnect now" },
+            ["reconnect.later"] = new[] { "Später", "Later" },
+            ["reconnect.never"] = new[] { "Nicht mehr fragen", "Don't ask again" },
+            ["menu.reconnect"] = new[] { "Bitte neu verbinden …", "Please reconnect …" },
+            ["settings.reconnect"] = new[]
+            {
+                "Bitte neu verbinden: Deine Twitch-Anmeldung ist abgelaufen oder wurde zurückgenommen.",
+                "Please reconnect: your Twitch sign-in has expired or was revoked."
+            },
+            ["settings.reconnect.button"] = new[] { "Neu verbinden …", "Reconnect …" },
             ["connlost"] = new[] { "EVA erreicht Twitch gerade nicht. Ich versuche es weiter.", "EVA can't reach Twitch right now. I'll keep trying." },
 
             // Updates

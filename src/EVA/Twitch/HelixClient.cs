@@ -152,7 +152,8 @@ namespace Eva.Twitch
             {
                 // Angemeldet ausschließlich über die offizielle API (Lunaks Wunsch), kein Rückfall auf GQL.
                 var r = await Helix.FetchAsync(logins, ct).ConfigureAwait(false);
-                if (r.Status == CheckStatus.Broken)
+                // AuthLost trotz bestehender Anmeldung = Erneuern gerade nicht möglich (z. B. Netz): vorübergehend
+                if (r.Status == CheckStatus.Broken || (r.Status == CheckStatus.AuthLost && _auth.IsLoggedIn))
                 {
                     Log.Warn($"Twitch-API: {r.Error} – nächster Versuch bei der nächsten Abfrage");
                     r.Status = CheckStatus.Offline;

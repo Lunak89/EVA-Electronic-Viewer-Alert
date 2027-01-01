@@ -38,6 +38,10 @@ namespace Eva
         public string Browser { get; set; } = "";
         /// <summary>Einrichtungsfrage (Ordner, Autostart, Verknüpfungen) beantwortet.</summary>
         public bool SetupDone { get; set; }
+        /// <summary>Twitch hat die Anmeldung zurückgewiesen (abgelaufen oder widerrufen): "Bitte neu verbinden".</summary>
+        public bool ReconnectNeeded { get; set; }
+        public bool ReconnectNoAsk { get; set; }
+        public DateTime ReconnectRemindAfterUtc { get; set; } = DateTime.MinValue;
         public bool OpenInNewWindow { get; set; }
     }
 

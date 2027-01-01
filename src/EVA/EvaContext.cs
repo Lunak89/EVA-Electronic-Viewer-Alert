@@ -92,7 +92,8 @@ namespace Eva
 
             // Update-Prüfung: alle 10 Minuten nachsehen, ob eine Prüfung fällig ist (höchstens einmal am Tag).
             _updTimer = new System.Windows.Forms.Timer { Interval = Updater.IsTest ? 5000 : 10 * 60 * 1000 };
-            _updTimer.Tick += (s, e) => UpdateTick();
+            _updTimer.Tick += (s, e) => { UpdateTick(); ReconnectTick(); };
+            Delay(8000, ReconnectTick);
             _updTimer.Start();
             Delay(Updater.IsTest ? 3000 : 120_000, UpdateTick);
             if (opt.UpdatedFrom != null)
@@ -179,8 +180,13 @@ namespace Eva
                     }
                     break;
 
-                case CheckStatus.Broken:
                 case CheckStatus.AuthLost:
+                    // Twitch hat die Anmeldung zurückgewiesen: sofort ohne Anmeldung weiterprüfen
+                    Log.Warn("Twitch-Anmeldung ungültig: " + r.Error);
+                    _ui.Post(_ => CheckNow(), null);
+                    break;
+
+                case CheckStatus.Broken:
                     _broken++;
                     Log.Warn($"Abfrage ohne Anmeldung gestört ({_broken}x): {r.Error}");
                     if (_broken >= BrokenThreshold && !_auth.IsLoggedIn)
@@ -271,9 +277,51 @@ namespace Eva
             // Testschalter: direkt nach der Anmeldung einmal erneuern (nur mit --data)
             if (_auth.IsLoggedIn && Paths.IsCustom && Environment.GetEnvironmentVariable("EVA_TEST_FORCE_REFRESH") == "1")
                 _ = _auth.ForceRefreshForTestAsync();
-            if (!_auth.IsLoggedIn && _auth.LostByTwitch) _notifier.ShowInfo(L.T("authlost"));
+            if (!_auth.IsLoggedIn && _auth.LostByTwitch)
+            {
+                _s.ReconnectNeeded = true;
+                _s.ReconnectRemindAfterUtc = DateTime.MinValue;
+                SettingsStore.Save(_s);
+                _ui.Post(_ => ReconnectTick(), null);
+            }
+            else if (_s.ReconnectNeeded || _s.ReconnectNoAsk)
+            {
+                // Neu angemeldet oder selbst abgemeldet: Hinweis erledigt
+                _s.ReconnectNeeded = false;
+                _s.ReconnectNoAsk = false;
+                SettingsStore.Save(_s);
+            }
             if (_auth.IsLoggedIn && _conn == Conn.LoginNeeded) { _conn = Conn.Unknown; _broken = 0; CheckNow(); }
             _settingsForm?.RefreshAccount();
+        }
+
+        /// <summary>Fragt "Bitte neu verbinden", höchstens einmal in 24 Stunden und nicht bei Vollbild.</summary>
+        void ReconnectTick()
+        {
+            if (!_s.ReconnectNeeded || _s.ReconnectNoAsk || _auth.IsLoggedIn || !TwitchApp.IsConfigured) return;
+            if (_promptOpen || _updPromptOpen || DateTime.UtcNow < _s.ReconnectRemindAfterUtc) return;
+            if (QuietState.IsBusy()) return; // später erneut (Timer)
+            _promptOpen = true;
+            try
+            {
+                _s.ReconnectRemindAfterUtc = DateTime.UtcNow.AddHours(24);
+                SettingsStore.Save(_s);
+                Log.Info("Hinweis: Bitte neu verbinden");
+                var r = Ui.Choice(_settingsForm, L.T("reconnect.text"), L.T("reconnect.title"), MessageBoxIcon.Information,
+                    (L.T("reconnect.now"), DialogResult.Yes),
+                    (L.T("reconnect.later"), DialogResult.No),
+                    (L.T("reconnect.never"), DialogResult.Ignore));
+                if (r == DialogResult.Yes) ShowLogin(_settingsForm);
+                else if (r == DialogResult.Ignore)
+                {
+                    _s.ReconnectNoAsk = true;
+                    SettingsStore.Save(_s);
+                }
+            }
+            finally
+            {
+                _promptOpen = false;
+            }
         }
 
         // ---------- Anzeige ----------
@@ -324,6 +372,9 @@ namespace Eva
             var header = new ToolStripMenuItem(L.T("app.name")) { Enabled = false };
             header.Font = new Font(header.Font, FontStyle.Bold);
             _menu.Items.Add(header);
+
+            if (_s.ReconnectNeeded && !_auth.IsLoggedIn)
+                _menu.Items.Add(new ToolStripMenuItem(L.T("menu.reconnect"), null, (s, e) => ShowLogin(_settingsForm)) { ForeColor = Color.DarkOrange });
 
             var live = LiveChannels();
             if (live.Count == 0)
