@@ -442,6 +442,8 @@ namespace Eva
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.check"), null, (s, e) => CheckNow()));
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.update"), null, (s, e) => CheckForUpdates(true)));
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.settings"), null, (s, e) => OpenSettings()));
+            // Vorläufig nur der Sound-Ordner, eigene Vorlagen kommen mit 0.5
+            _menu.Items.Add(new ToolStripMenuItem(L.T("menu.sounds"), null, (s, e) => OpenSoundFolder()));
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.folder"), null, (s, e) => OpenFolder(Paths.AppDir)));
             _menu.Items.Add(new ToolStripMenuItem(L.T("menu.logs"), null, (s, e) => OpenFolder(Paths.LocalDir)));
             _menu.Items.Add(new ToolStripSeparator());
@@ -716,7 +718,13 @@ namespace Eva
         public ChannelInfo GetInfo(string login) => _info.TryGetValue(login, out var i) ? i : null;
         public void RequestCheck() => CheckNow();
         public void Login(IWin32Window owner) => ShowLogin(owner);
-        public void OpenSoundFolder() => OpenFolder(Paths.SoundsDir);
+        public void OpenSoundFolder()
+        {
+            // Fehlt der Ordner, würde der Explorer sonst "Dokumente" zeigen
+            try { System.IO.Directory.CreateDirectory(Paths.SoundsDir); }
+            catch (Exception ex) { Log.Warn("Sound-Ordner nicht angelegt: " + ex.Message); }
+            OpenFolder(Paths.SoundsDir);
+        }
 
         public void SettingsChanged(bool channelsChanged, bool languageChanged)
         {

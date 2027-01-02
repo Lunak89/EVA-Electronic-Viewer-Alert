@@ -119,12 +119,15 @@ namespace Eva.UI
         {
             var panel = new Panel { Dock = DockStyle.Top, Height = 54, BackColor = Branding.Bg, Margin = new Padding(0, 0, 0, 6) };
             var logo = new PictureBox { Image = Branding.DrawLogo(40), SizeMode = PictureBoxSizeMode.CenterImage, Width = 52, Dock = DockStyle.Left };
+            // Beim Wechsel auf einen Bildschirm mit anderer Skalierung wächst die Schrift, feste Breiten aber nicht
+            // immer mit: Die Versionsnummer misst ihre Breite darum selbst, der Titel kürzt notfalls mit "…".
             var title = new Label
             {
                 Text = L.T("app.name"),
                 ForeColor = Branding.Green,
                 Font = new Font(Branding.MonoFont, 14f, FontStyle.Bold),
                 AutoSize = false,
+                AutoEllipsis = true,
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleLeft
             };
@@ -137,6 +140,12 @@ namespace Eva.UI
                 Width = 70,
                 Dock = DockStyle.Right,
                 TextAlign = ContentAlignment.MiddleRight
+            };
+            // Breite vor jedem Anordnen nach der aktuellen Schrift messen (ändert sich mit der Skalierung des Bildschirms)
+            panel.Layout += (s, e) =>
+            {
+                int w = TextRenderer.MeasureText(version.Text, version.Font).Width + version.Font.Height / 2;
+                if (version.Width != w) version.Width = w;
             };
             panel.Controls.Add(title);
             panel.Controls.Add(version);
@@ -452,7 +461,7 @@ namespace Eva.UI
             var auth = _host.Auth;
             if (!TwitchApp.IsConfigured)
             {
-                _lblAccount.Text = L.F("settings.notlogged", TwitchApp.LoginRequiredFrom - 1) + " " + L.T("settings.notconfigured");
+                _lblAccount.Text = L.T("settings.notlogged") + " " + L.T("settings.notconfigured");
                 _btnLogin.Enabled = false;
                 _btnLogout.Visible = false;
                 return;
@@ -462,7 +471,7 @@ namespace Eva.UI
             _lblAccount.Text = auth.IsLoggedIn ? L.F("settings.logged", auth.Login)
                 : blocked ? L.F("settings.limit", TwitchApp.LoginRequiredFrom)
                 : reconnect ? L.T("settings.reconnect")
-                : L.F("settings.notlogged", TwitchApp.LoginRequiredFrom - 1);
+                : L.T("settings.notlogged");
             _lblAccount.ForeColor = reconnect || blocked ? Color.FromArgb(0xB0, 0x50, 0x00) : SystemColors.ControlText;
             _btnLogin.Text = L.T(reconnect ? "settings.reconnect.button" : "settings.login");
             _btnLogin.Visible = !auth.IsLoggedIn;
