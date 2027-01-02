@@ -27,6 +27,7 @@ namespace Eva.UI
             Text = L.T("login.title");
             Icon = Branding.AppIcon;
             AutoScaleMode = AutoScaleMode.Dpi;
+            AutoScaleDimensions = new SizeF(96f, 96f);
             Font = SystemFonts.MessageBoxFont;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -121,6 +122,12 @@ namespace Eva.UI
                 _codePanel.Visible = false;
                 _btnStart.Enabled = true;
             }
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            if (DpiFix.Apply(this)) _lblCode.Font = DpiFix.Font(this, Branding.MonoFont, 22f, FontStyle.Bold);
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)

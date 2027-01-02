@@ -9,6 +9,7 @@ namespace Eva.Setup
     internal sealed class SetupForm : Form
     {
         readonly CheckBox _copy, _autostart, _startMenu, _desktop;
+        readonly Label _title, _path;
         // Nicht Visible abfragen: nach dem Schließen ist kein Element mehr sichtbar
         readonly bool _copyOffered;
 
@@ -22,6 +23,7 @@ namespace Eva.Setup
             Text = L.T("setup.title");
             Icon = Branding.AppIcon;
             AutoScaleMode = AutoScaleMode.Dpi;
+            AutoScaleDimensions = new SizeF(96f, 96f);
             Font = SystemFonts.MessageBoxFont;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -35,7 +37,7 @@ namespace Eva.Setup
             var root = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(14) };
 
             var header = new Panel { Width = 520, Height = 48, BackColor = Branding.Bg, Margin = new Padding(0, 0, 0, 10) };
-            header.Controls.Add(new Label
+            _title = new Label
             {
                 Text = L.T("app.name"),
                 ForeColor = Branding.Green,
@@ -43,7 +45,8 @@ namespace Eva.Setup
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleLeft,
                 Padding = new Padding(10, 0, 0, 0)
-            });
+            };
+            header.Controls.Add(_title);
             root.Controls.Add(header);
 
             if (fromTemp)
@@ -61,7 +64,8 @@ namespace Eva.Setup
             if (_copyOffered)
             {
                 root.Controls.Add(_copy);
-                root.Controls.Add(new Label { Text = Installer.TargetDir, AutoSize = true, MaximumSize = new Size(500, 0), Font = new Font(Branding.MonoFont, 8.5f), Margin = new Padding(20, 0, 0, 2) });
+                _path = new Label { Text = Installer.TargetDir, AutoSize = true, MaximumSize = new Size(500, 0), Font = new Font(Branding.MonoFont, 8.5f), Margin = new Padding(20, 0, 0, 2) };
+                root.Controls.Add(_path);
                 root.Controls.Add(new Label { Text = L.T("setup.copy.hint"), AutoSize = true, MaximumSize = new Size(500, 0), ForeColor = SystemColors.GrayText, Margin = new Padding(20, 0, 0, 8) });
             }
 
@@ -83,6 +87,17 @@ namespace Eva.Setup
 
             Controls.Add(root);
             Shown += (s, e) => { Activate(); ok.Focus(); };
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            if (DpiFix.Apply(this))
+            {
+                _title.Font = DpiFix.Font(this, Branding.MonoFont, 13f, FontStyle.Bold);
+                if (_path != null) _path.Font = DpiFix.Font(this, Branding.MonoFont, 8.5f);
+                DpiFix.Apply(this); // neu zentrieren, die Größe hat sich geändert
+            }
         }
 
         // Kurze Texte: WinForms-Häkchen brechen nicht um

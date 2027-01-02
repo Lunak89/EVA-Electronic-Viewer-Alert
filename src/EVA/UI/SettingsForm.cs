@@ -33,6 +33,8 @@ namespace Eva.UI
         NumericUpDown _numOffset;
         ComboBox _cmbLang, _cmbBrowser;
         CheckBox _chkNewWindow, _chkAutoMuted;
+        PictureBox _logo;
+        Button _btnUninstall;
         ToolTip _tips;
         bool _loading;
 
@@ -52,7 +54,9 @@ namespace Eva.UI
             Text = L.T("settings.title");
             Icon = Branding.AppIcon;
             AutoScaleMode = AutoScaleMode.Dpi;
-            Font = SystemFonts.MessageBoxFont;
+            // Maße im Code gelten für 100 %, siehe DpiFix. Beim Neuaufbau (Sprachwechsel) gilt das erneut.
+            AutoScaleDimensions = new SizeF(96f, 96f);
+            Font = DpiFix.UiFont(this);
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(640, 520);
             Size = new Size(720, _firstRun ? 700 : 640);
@@ -118,14 +122,14 @@ namespace Eva.UI
         Control BuildHeader()
         {
             var panel = new Panel { Dock = DockStyle.Top, Height = 54, BackColor = Branding.Bg, Margin = new Padding(0, 0, 0, 6) };
-            var logo = new PictureBox { Image = Branding.DrawLogo(40), SizeMode = PictureBoxSizeMode.CenterImage, Width = 52, Dock = DockStyle.Left };
-            // Beim Wechsel auf einen Bildschirm mit anderer Skalierung wächst die Schrift, feste Breiten aber nicht
-            // immer mit: Die Versionsnummer misst ihre Breite darum selbst, der Titel kürzt notfalls mit "…".
+            _logo = new PictureBox { Image = Branding.DrawLogo(40 * DeviceDpi / 96), SizeMode = PictureBoxSizeMode.CenterImage, Width = 52, Dock = DockStyle.Left };
+            var logo = _logo;
+            // Die Versionsnummer misst ihre Breite selbst, der Titel kürzt notfalls mit "…" (schmale Fenster)
             var title = new Label
             {
                 Text = L.T("app.name"),
                 ForeColor = Branding.Green,
-                Font = new Font(Branding.MonoFont, 14f, FontStyle.Bold),
+                Font = DpiFix.Font(this, Branding.MonoFont, 14f, FontStyle.Bold),
                 AutoSize = false,
                 AutoEllipsis = true,
                 Dock = DockStyle.Fill,
@@ -135,7 +139,7 @@ namespace Eva.UI
             {
                 Text = "v" + Http.Version,
                 ForeColor = Branding.GreenDim,
-                Font = new Font(Branding.MonoFont, 9f),
+                Font = DpiFix.Font(this, Branding.MonoFont, 9f),
                 AutoSize = false,
                 Width = 70,
                 Dock = DockStyle.Right,
@@ -164,6 +168,8 @@ namespace Eva.UI
                 MinimumSize = new Size(0, 300)
             };
             var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1 };
+            // Spalte auf die Breite begrenzen, sonst ragt die Tabelle nach einem Skalierungswechsel rechts heraus
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -356,6 +362,7 @@ namespace Eva.UI
                 Padding = new Padding(4, 0, 4, 0),
                 AccessibleName = L.T("uninstall.title")
             };
+            _btnUninstall = uninstall;
             _tips.SetToolTip(uninstall, L.T("settings.uninstall.tip"));
             uninstall.Click += (s, e) => _host.Uninstall(this);
 
@@ -383,11 +390,22 @@ namespace Eva.UI
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            // Nicht höher als der Bildschirm (z. B. Laptops mit 768 Pixeln Höhe)
-            Rectangle wa = Screen.FromPoint(Cursor.Position).WorkingArea;
-            if (Height > wa.Height) Height = wa.Height;
-            if (Width > wa.Width) Width = wa.Width;
-            Location = new Point(wa.Left + (wa.Width - Width) / 2, wa.Top + (wa.Height - Height) / 2);
+            // Skalierung des Bildschirms mit dem Mauszeiger, mittig und nicht höher als der Bildschirm
+            // (z. B. Laptops mit 768 Pixeln Höhe). Nach einer Anpassung einmal neu aufbauen: Die eigenen Schriften
+            // im Kopf stimmen sonst erst nach dem nächsten Bildschirmwechsel.
+            if (DpiFix.Apply(this))
+            {
+                Build();
+                DpiFix.Apply(this);
+            }
+        }
+
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            base.OnDpiChanged(e);
+            // Bilder wachsen nicht von selbst mit
+            if (_logo != null && !_logo.IsDisposed) _logo.Image = Branding.DrawLogo(40 * e.DeviceDpiNew / 96);
+            if (_btnUninstall != null && !_btnUninstall.IsDisposed) _btnUninstall.Image = Branding.SkullImage(e.DeviceDpiNew);
         }
 
         CheckBox Check(string key) => new CheckBox { Text = L.T(key), AutoSize = true, Margin = new Padding(0, 0, 3, 3) };

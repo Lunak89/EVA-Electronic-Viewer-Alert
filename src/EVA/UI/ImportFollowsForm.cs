@@ -37,6 +37,7 @@ namespace Eva.UI
             Text = L.T("import.title");
             Icon = Branding.AppIcon;
             AutoScaleMode = AutoScaleMode.Dpi;
+            AutoScaleDimensions = new SizeF(96f, 96f);
             Font = SystemFonts.MessageBoxFont;
             StartPosition = FormStartPosition.CenterParent;
             Size = new Size(560, 600);
@@ -90,6 +91,12 @@ namespace Eva.UI
             root.Controls.Add(_list);
             root.Controls.Add(buttons);
             Controls.Add(root);
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            DpiFix.Apply(this);
         }
 
         protected override async void OnShown(EventArgs e)

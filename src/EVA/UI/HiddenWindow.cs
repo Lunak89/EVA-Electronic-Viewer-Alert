@@ -76,6 +76,7 @@ namespace Eva.UI
                 Text = title;
                 Icon = Branding.AppIcon;
                 AutoScaleMode = AutoScaleMode.Dpi;
+                AutoScaleDimensions = new SizeF(96f, 96f);
                 Font = SystemFonts.MessageBoxFont;
                 FormBorderStyle = FormBorderStyle.FixedDialog;
                 MaximizeBox = false;
@@ -116,13 +117,8 @@ namespace Eva.UI
             protected override void OnLoad(EventArgs e)
             {
                 base.OnLoad(e);
-                // Über dem EVA-Fenster, sonst mittig auf dem Bildschirm mit dem Mauszeiger
-                Rectangle wa = Owner != null ? Screen.FromControl(Owner).WorkingArea : Screen.FromPoint(Cursor.Position).WorkingArea;
-                Rectangle area = Owner != null ? Owner.Bounds : wa;
-                int x = area.Left + (area.Width - Width) / 2, y = area.Top + (area.Height - Height) / 2;
-                x = Math.Max(wa.Left, Math.Min(x, wa.Right - Width));
-                y = Math.Max(wa.Top, Math.Min(y, wa.Bottom - Height));
-                Location = new Point(x, y);
+                // Über dem EVA-Fenster, sonst mittig auf dem Bildschirm mit dem Mauszeiger, in dessen Skalierung
+                DpiFix.Apply(this);
             }
 
             readonly Button _first;
