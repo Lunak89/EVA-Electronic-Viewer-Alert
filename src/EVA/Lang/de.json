@@ -68,6 +68,7 @@
   "lang.auto": "Automatisch (Windows)",
   "settings.account": "Twitch-Konto",
   "settings.notlogged": "Nicht angemeldet.",
+  "settings.notlogged.hint": "Anmeldung empfohlen, sie ermöglicht weitere Funktionen.",
   "settings.limit": "Nicht angemeldet. Ab {0} Kanälen braucht EVA eine Anmeldung, derzeit wird nicht geprüft.",
   "settings.logged": "Angemeldet als {0}. EVA darf nur deine gefolgten Kanäle lesen.",
   "settings.login": "Mit Twitch anmelden …",

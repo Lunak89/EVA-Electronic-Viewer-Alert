@@ -471,7 +471,7 @@ namespace Eva.UI
             _lblAccount.Text = auth.IsLoggedIn ? L.F("settings.logged", auth.Login)
                 : blocked ? L.F("settings.limit", TwitchApp.LoginRequiredFrom)
                 : reconnect ? L.T("settings.reconnect")
-                : L.T("settings.notlogged");
+                : L.T("settings.notlogged") + " " + L.T("settings.notlogged.hint");
             _lblAccount.ForeColor = reconnect || blocked ? Color.FromArgb(0xB0, 0x50, 0x00) : SystemColors.ControlText;
             _btnLogin.Text = L.T(reconnect ? "settings.reconnect.button" : "settings.login");
             _btnLogin.Visible = !auth.IsLoggedIn;

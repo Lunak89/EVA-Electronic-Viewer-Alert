@@ -68,6 +68,7 @@
   "lang.auto": "Automatic (Windows)",
   "settings.account": "Twitch account",
   "settings.notlogged": "Not signed in.",
+  "settings.notlogged.hint": "Signing in is recommended and unlocks more features.",
   "settings.limit": "Not signed in. From {0} channels on, EVA needs a sign-in and is not checking right now.",
   "settings.logged": "Signed in as {0}. EVA can only read the channels you follow.",
   "settings.login": "Sign in with Twitch …",
